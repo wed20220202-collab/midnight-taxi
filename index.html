@@ -5,7 +5,7 @@
 <title>深夜タクシー | MIDNIGHT TAXI</title>
 <meta name="description" content="90秒でいくら稼げる？ ドット絵の東京を走る、ワンタッチのタクシーゲーム。長押しで加速、離して停車！">
 <meta name="theme-color" content="#090d2e">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css">
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
 <meta property="og:description" content="長押しで加速、離してピタッ。夜の東京で90秒の売上勝負！">
 </head>
@@ -31,7 +31,12 @@
 </div>
 <section id="run" hidden>
 <div class="stats"><strong id="fare">¥0</strong><span id="clock">90.0 秒</span></div>
-<div class="route"><div id="dest"></div><div id="meters"></div><div id="wish"></div></div>
+<canvas id="map12" width="260" height="240" hidden aria-label="進行方向を上にしたミニマップ"></canvas>
+<div id="choices12" hidden>
+<button data-turn="-1" aria-label="左折"><b>↰</b><span id="left12"></span></button>
+<button data-turn="0" aria-label="直進"><b>↑</b><span id="mid12"></span></button>
+<button data-turn="1" aria-label="右折"><b>↱</b><span id="right12"></span></button>
+</div><div class="route"><div id="dest"></div><div id="meters"></div><div id="wish"></div></div>
 <div id="lineInfo"></div>
 <div id="forecast"><div id="strip"><div id="band"></div><div id="marker"></div></div><div id="prediction"></div></div>
 <div id="notice" aria-live="polite"></div>
@@ -43,5 +48,5 @@
 <div class="check"></div>
 <h2 id="heading"></h2>
 <div id="content"></div><div id="buttons"></div></dialog>
-</main><script src="night.js"></script><script src="world.js?build=2"></script><script src="drive3.js"></script>
+</main><script src="night.js"></script><script src="district.js"></script><script src="citydrive.js"></script>
 </body></html>
