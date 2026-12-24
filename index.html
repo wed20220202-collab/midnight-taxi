@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v16 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="カーブや坂道、高架の湾岸線を走る3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v16.1 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="カーブや坂道、高架の湾岸線を走る3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#090d2e;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:800;user-select:none;-webkit-user-select:none}
 main{position:relative;--edge:clamp(14px,3vw,40px);--top:max(env(safe-area-inset-top),clamp(14px,3.5vh,35px))}
@@ -419,6 +419,9 @@ html,body{padding:0!important;margin:0!important}
  .city16 #coach13{font-size:10px}
  .city16 #readout16 b{font-size:10px}
 }
+#game.city16 #panel{max-height:min(92dvh,750px)}
+#game.city16 #vers{font-size:13px;min-width:46px;white-space:nowrap}
+#game.city16 #panel:has(#gain16) #buttons{position:sticky;bottom:0;background:#101932;border-radius:16px;padding:5px 0}
 </style></head><body>
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
 <meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で時間無制限のタクシー営業！">
@@ -1013,7 +1016,7 @@ let L=BLOCK,bx=round(n.x/L),bz=round(n.z/L);
 let objects=[],glows=['#ffad60','#b796ff','#61e3ff','#ff739a','#ecbc8a'];
 function queue(x,z,r,cb){
  let p=pointAt(x,0,z);
- if(p[3]<-r||p[3]>154)return;
+ if(p[3]<-r||p[3]>(n.mirror?76:154))return;
  if(p[3]>r&&abs(p[0]-w*.5)>w*.5+p[2]*r*(1+w/(2*f)))return;
  objects.push([Math.hypot(x-ex,z-ez),cb])
 }
@@ -1021,12 +1024,16 @@ function hash(a,b){return Math.abs((Math.imul(a+79,173249)^Math.imul(b+61,70127)
 function shop(x,z,rx,rz,idx){if(V>=13&&!home&&abs(x-ex)<rx+3&&abs(z-ez)<rz+3)return;
 let height=(5+(idx%8)*2.4)*(area===2?1.45:1);
 let hue=glows[idx%5],left=x-rx,right=x+rx,bottom=z-rz,top=z+rz;
-let near=pointAt(x,0,z)[3]<62;
+let depth16=pointAt(x,0,z)[3],near=depth16<(n.mirror?24:54);
 let wallTone=['#1d2144','#272343','#172840','#202d58'][idx%4];
 function front(x1,z1,x2,z2,tint){
  let dx=x2-x1,dz=z2-z1;
  function rect(col,u,v,b,T){panel3(col,x1+dx*u,z1+dz*u,x1+dx*v,z1+dz*v,b,T)}
  rect(tint,0,1,0,height);rect('#4a5075',0,1,height-.26,height);
+ if(warped&&depth16>(n.mirror?38:87)){
+  for(let y=3;y<height-1;y+=4)rect(y===3?hue:'#535e89',.08,.92,y,y+.62);
+  return
+ }
  let rows=near?2.65:4.9;
  for(let a=4;a<height-1.55;a+=rows){
   rect('#101933',.03,.97,a-.1,a+1.6);
@@ -1329,12 +1336,15 @@ if(!home&&V>=13){
   // Direction chevrons follow the road with no influence on motion.
   for(let i=1;i<n.guide.length;i++){
    let a=n.guide[i-1],b=n.guide[i],len=hyp13(a,b);
-   let dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
+   if(!len||hyp13([n.x,n.z],a)>len+150)continue;let dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
    for(let j=5;j<len-2;j+=6){
     let x=b[0]-j*dx,z=b[1]-j*dz,p=pointAt(x,0,z);
     if(p[3]<3||p[3]>90)continue;
-    let wing=d=>P(x-dx*.79+dz*d,.075,z-dz*.79-dx*d);
-    line3('#ffdc55ce',.14,wing(-.72),P(x,.075,z),wing(.72))
+    let onRamp=warped&&dx===0&&deck16(x,z);
+    if(warped&&!n.deck&&onRamp&&ramp16(z)>2.6&&Math.abs(n.z-z)<8)continue;
+    let lift=.075+(onRamp?ramp16(z):0);
+    let wing=d=>P(x-dx*.79+dz*d,lift,z-dz*.79-dx*d);
+    line3('#ffdc55ce',.14,wing(-.72),P(x,lift,z),wing(.72))
    }
   }
  }
@@ -1669,7 +1679,7 @@ pen.fillStyle=grad(0,h*.22,'#0106244f','#01062400');pen.fillRect(0,0,w,h*.22)
 
 let lastMirror=-1;
 function mirror15(t,g){
- if(t-lastMirror<.05)return;
+ if(t-lastMirror<.075)return;
  lastMirror=t;
  let n=g.city,canvas=$('rear15');
  let temp=canvas.getContext('2d');
@@ -1687,12 +1697,13 @@ function mirror15(t,g){
 let dimKey='',still=false,simT=0;
 function render(t,g){
 let home=g.mode==='home',elapsed=t-prev;
+if(V===16&&panel.open&&elapsed<.18&&wasHome===home&&canvas.width===w&&canvas.height===h)return;
 if(t>=0&&elapsed<(V>=13&&!home?.014:.026)&&wasHome===home)return;
 if(elapsed>0&&elapsed<.3&&g.mode==='play')simT+=elapsed;
 if(g.mode==='ready')simT=0;
 prev=t;let wasTitle=wasHome;wasHome=home;
 if(!drag&&performance.now()>hold)rot+=((.909+.086*sin(t*.29))-rot)*.028;
-let ratio=min(1.75,window.devicePixelRatio||1,1810/max(innerWidth,innerHeight));
+let ratio=min(V===16?1.55:1.75,window.devicePixelRatio||1,1810/max(innerWidth,innerHeight));
 let width=round(innerWidth*ratio),height=round(innerHeight*ratio),portrait=width<height*.8;
 if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
 let target=home?rot:seat?0:V>=13?clamp13(-g.city.steer*g.v*.013,-.18,.18):0;
@@ -1730,10 +1741,23 @@ const routes=[['東京駅','銀座四丁目','東京タワー','六本木','日�
 const money=n=>'¥'+n.toLocaleString('ja-JP'),panel=$('panel');
 function read(key,fallback=0){try{return JSON.parse(localStorage.getItem('mt_'+key))??fallback}catch{return fallback}}
 function save(key,val){try{localStorage.setItem('mt_'+key,JSON.stringify(val))}catch{}}
-const book=read('career',{runs:0,rides:0,perfect:0,combo:0,vips:0,weather:0,total:0,log:[]});
+function career16(){
+ let data=read('career',{}),stats={};
+ for(let k of ['runs','rides','perfect','combo','vips','weather','total'])stats[k]=Number.isSafeInteger(data?.[k])&&data[k]>=0?data[k]:0;
+ stats.log=Array.isArray(data?.log)?data.log.filter(Number.isSafeInteger).slice(0,4):[];
+ return stats
+}
+const book=career16();
 const medals=[['初乗務','1組を送迎',()=>book.rides>=1],['職人技','ぴったり停車を累計10回',()=>book.perfect>=10],['連続の達人','5連続コンボを達成',()=>book.combo>=5],['雨にも負けず','雨か雪で1組を送迎',()=>book.weather>0],['お得意様','VIPの希望を1回達成',()=>book.vips>0],['一流の運転手','累計売上3万円',()=>book.total>=30000]];
 function unlocked(i){return i<3||V>=8&&medals.filter(m=>m[2]()).length>=(i===3?2:5)}
-const config=V===16?read('choice16',read('choice15',read('choice14',{car:0,sky:0,region:0,color:0}))):read('choice'+V,V>=15?read('choice14',read('choice13',read('choice12',{car:0,sky:0,region:0,color:0}))):V>=14?read('choice13',read('choice12',{car:0,sky:0,region:0,color:0})):V>=13?read('choice12',{car:0,sky:0,region:0,color:0}):V===12?read('choice11',{car:0,sky:0,region:0,color:0}):V===11?read('choice10',{car:0,sky:0,region:0,color:0}):{car:0,sky:0,region:0,color:0});
+let config=V===16?read('choice16',read('choice15',read('choice14',{car:0,sky:0,region:0,color:0}))):read('choice'+V,V>=15?read('choice14',read('choice13',read('choice12',{car:0,sky:0,region:0,color:0}))):V>=14?read('choice13',read('choice12',{car:0,sky:0,region:0,color:0})):V>=13?read('choice12',{car:0,sky:0,region:0,color:0}):V===12?read('choice11',{car:0,sky:0,region:0,color:0}):V===11?read('choice10',{car:0,sky:0,region:0,color:0}):{car:0,sky:0,region:0,color:0});
+if(V===16){
+ if(!config||typeof config!=='object'||Array.isArray(config))config={};
+ for(let k of ['region','sky','car','box','color']){
+  let max=k==='color'?4:2;
+  if(!Number.isInteger(config[k])||config[k]<0||config[k]>max)config[k]=0
+ }
+}
 let day=()=>Number(new Date(Date.now()+32400000).toISOString().slice(0,10).replaceAll('-',''));
 let mode='normal',code=0,rival=null,model,random,route,key,best,ghost=null,brake,accel,vmax,g,last=0,holding=null;
 const pack=n=>n.toString(36);
@@ -1774,13 +1798,14 @@ accel=cars[vehicle][2];brake=cars[vehicle][3]*[1,.81,.68][weather];vmax=cars[veh
 key='v'+V+'_'+(mode==='daily'?code:mode==='race'?'race_'+[code,area,weather,vehicle].join('_'):'normal');
 let rec=read(key,{fare:0,list:[]});best=rec.fare;ghost=mode==='race'?rival.list:mode==='daily'?rec.list:null;
 model=mode==='normal'&&V>=7?read('ai'+V,null):null;
+if(!Array.isArray(model)||model.length!==6||!model.every(row=>Array.isArray(row)&&row.length===2&&row.every(x=>Number.isFinite(x)&&x>0)))model=null;
 model??=[[2,2],[3,2],[2,2],[3,2],[2,2],[3,2]];
 resize();put('record',money(best));
 put('ribbon',mode==='race'?'対戦目標　'+money(rival.sum):mode==='daily'?'本日の挑戦　'+regions[area]+'・'+skies[weather]:[V===16?'湾岸線　/　'+gearbox16[config.box||0]+'　/　時間無制限':V>=15?'時間無制限':V>=14?'交通取締り':V>=13?'マニュアル操作':V===12?'交差点モード':'',V>=6?regions[area]:'',V>=4?skies[weather]:'',V>=5&&V<12?cars[vehicle][0]:''].filter(Boolean).join('　/　'));
 }
 function fresh(){return {mode:'home',pos:0,v:0,press:false,riding:false,person:0,goal:42,tol:4.5,time:V>=15?Infinity:90,fare:0,rides:0,perfect:0,wait:0,returning:false,ask:-1,to:-1,peak:0,elapsed:0,tip:0,feedback:'',combo:0,high:0,extra:0,spark:0,vip:false,vips:0,brakes:0,reversed:false,history:[],sequence:"",hits:0,backups:0,bonus:0}}
 function put(id,value){if($(id).textContent!==value)$(id).textContent=value}
-function show(id,yes){$(id).hidden=!yes}
+function show(id,yes){let el=$(id);if(el.hidden===!!yes)el.hidden=!yes}
 function release(){holding=null;g.press=false}
 function visibility(){
 if(V>=11)show('camBtn',g.mode==='ready'||g.mode==='play');
@@ -1846,7 +1871,7 @@ function garage(){
 if(V>=14)configure();dialog('車庫');
 let pic=document.createElement('canvas');pic.className='sample';if(V>=11){world3.preview(pic)}else{pic.width=124;pic.height=46;pic.getContext('2d').drawImage(car,0,0)}$('content').append(pic);
 if(V>=14){if(mode==='normal')button('車両強化　／　所持金 '+money(wallet14.cash),()=>upgrades14(),'tune14',$('content'));else msg('日替わり・対戦は標準性能です。通常に戻すと車両強化ができます。')}
-if(mode==='normal')group('車種',cars.map(x=>x[0]),vehicle,i=>{config.color=i;select('car',i,garage)});
+if(mode==='normal')group('車種',cars.map(x=>x[0]),vehicle,i=>{if(V!==16)config.color=i;select('car',i,garage)});
 else msg('チャレンジ中は車種固定');
 msg(cars[vehicle][1]+' ／ 加速 '+accel.toFixed(1)+' ／ 制動 '+brake.toFixed(1)+' m/s²');
 let row=group('ボディカラー',paints.slice(0,V>=8?5:3),skin,i=>{if(unlocked(i))select('color',i,garage)});
@@ -1868,6 +1893,7 @@ const parts14=[['最高速度',3,'km/h'],['加速力',.95,'m/s²'],['ブレー�
 const prices14=[1200,2400,4800];
 let wallet14,local14=true;
 function load14(){
+ if(wallet14&&!local14)return;
  let data=read('garage14',null);
  if(data&&Number.isSafeInteger(data.cash)&&data.cash>=0&&Array.isArray(data.parts)&&data.parts.length===3&&data.parts.every(a=>Array.isArray(a)&&a.length===4&&a.every(b=>Number.isInteger(b)&&b>=0&&b<=3)))wallet14=data;
  else if(!wallet14){
@@ -1981,12 +2007,12 @@ function advanceAI14(n,dt){
   let room=100,cruise=a.top;if(V===16&&a.deck)cruise+=8;
   if(s.lamp===2||s.lamp===1&&s.dist>a.v*a.v/12+.6)room=Math.max(0,s.dist-.55);
   let dx=n.x-x,dz=n.z-z,along=(h?dx:dz)*sign,across=Math.abs(h?dz:dx);
-  let angle=n.yaw-a.d*Math.PI/2;
+  let angle=(V===16?Math.atan2(...local16(n.x,n.z,n.yaw)):n.yaw)-a.d*Math.PI/2;
   let fw=Math.abs(Math.cos(angle)),lat=Math.abs(Math.sin(angle));
-  if((V!==16||n.deck===a.deck)&&across<1.16+fw*.98+lat*2.24&&along>0)
+  if((V!==16||sameRoad16(n,a))&&across<1.16+fw*.98+lat*2.24&&along>0)
    room=Math.min(room,Math.max(0,along-3.08-2.24*fw-.98*lat));
   for(let b of n.traffic){
-   if(b===a||V===16&&b.deck!==a.deck)continue;
+   if(b===a||V===16&&!sameRoad16(a,b))continue;
    let ahead=(h?b.x-x:b.z-z)*sign;if(ahead<=0||ahead>30)continue;
    let side=Math.abs(h?b.z-z:b.x-x);
    if(b.d===a.d&&side<1)room=Math.min(room,Math.max(0,ahead-5.85));
@@ -2024,8 +2050,17 @@ function offence14(n,x,z,yaw,step){
    if(Math.abs(dx*c-dz*s)<1.22&&Math.abs(dx*s+dz*c)<2.46){n.contact=id;return 2}
   }
  }
+ if(V===16){
+  for(let a of n.traffic){
+   if(!sameRoad16(n,a)||!overlap14(x,z,yaw,a))continue;
+   // Permit backing away if the other car is already touching us.
+   let gap=Math.hypot(n.x-a.x,n.z-a.z);
+   if(overlap14(n.x,n.z,Math.atan2(...local16(n.x,n.z,n.yaw)),a)&&Math.hypot(x-a.x,z-a.z)>gap)continue;
+   n.hitCar=a;return 1
+  }
+ }
  if(crossed14(n,x,z,step))return 0;
- if(n.traffic.some(a=>(V!==16||n.deck===a.deck)&&overlap14(x,z,yaw,a)))return 1;
+ if(V!==16&&n.traffic.some(a=>overlap14(x,z,yaw,a)))return 1;
  return -1
 }
 function detain14(n,k){
@@ -2212,8 +2247,14 @@ const clamp13=(x,l,h)=>Math.max(l,Math.min(x,h));
 const grid13=x=>64*Math.round(x/64);
 const delta13=x=>Math.abs(x-grid13(x));
 const hyp13=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function resetInputs(){
- keys13.clear();fingers13.clear();axis13=0;steering13=null;
+function resetInputs(atStop=false){
+ if(V===16)grip16=null;
+ // A physical Shift key must stay releasable after a passenger stop.
+ if(V===16&&atStop&&config.box===2){
+  for(let k of keys13)if(k!=='ShiftLeft'&&k!=='ShiftRight')keys13.delete(k);
+  g.city.launch=.8
+ }else keys13.clear();
+ fingers13.clear();axis13=0;steering13=null;
  if(g?.city){g.city.reverse=false;g.city.steer=0;g.city.braking=false;g.press=false}
 }
 function init13(free){
@@ -2364,6 +2405,11 @@ function steerPanel16(){
  button(g.mode==='pause'?'運転を再開':'決定',()=>g.mode==='pause'?go(g.resume):closePanel(),'gold')
 }
 function setupSteer16(){
+ window.addEventListener('resize',()=>{
+  show('steerHome16',phone16||innerWidth<=760);
+  if(g?.city)g.city.lastMap=null;
+  if(steering13!==null){grip16=null;axis13=0;steering13=null}
+ });
  show('steerHome16',phone16||innerWidth<=760);
  $('steerHome16').onclick=steerPanel16;
  $('tiltPad16').onclick=center16;
@@ -2467,16 +2513,18 @@ function tick13(dt){
  let yaw=n.yaw+da,mid=n.yaw+.5*da;
  let x=n.x+ds*Math.sin(mid),z=n.z+ds*Math.cos(mid);
  if(V===16){let [u,v2]=local16(n.x,n.z,mid);x=n.x+ds*u;z=n.z+ds*v2}
- if(V>=15){
+ if(V===16&&n.lastHit&&Math.hypot(n.lastHit.x-n.x,n.lastHit.z-n.z)>6)n.lastHit=null;
+ let pass=V!==16||clear16(n,x,z,yaw);
+ if(V>=15&&pass){
   let k=offence14(n,x,z,V===16?Math.atan2(...local16(x,z,yaw)):yaw,ds);
-  if(k===1&&n.clock<(n.blockedUntil||0)){g.v=0;return}
+  if(k===1&&(V===16?n.hitCar===n.lastHit:n.clock<(n.blockedUntil||0))){g.v=0;return}
   if(k>=0){
    violation15(n,k);
-   if(k===1)n.blockedUntil=n.clock+1.2;
+   if(k===1){n.blockedUntil=n.clock+1.2;if(V===16)n.lastHit=n.hitCar}
    if(k!==0)return
   }
  }else if(V===14){let k=offence14(n,x,z,yaw,ds);if(k>=0){detain14(n,k);return}}
- if(V===16?clear16(n,x,z,yaw):clear13(x,z,yaw)){if(V===16)n.deck=layer16(n,x,z);
+ if(V===16?pass:clear13(x,z,yaw)){if(V===16)n.deck=layer16(n,x,z);
   n.x=x;n.z=z;n.yaw=yaw;n.distance+=Math.abs(ds);g.pos+=ds;
   n.trail+=Math.abs(ds);g.peak=Math.max(g.peak,Math.abs(g.v));
  }else{
@@ -2487,7 +2535,7 @@ function tick13(dt){
  if(!n.chase&&!g.free&&!g.v&&n.target&&inside13(n,n.target)){
   let offset=n.target[2]?n.target[0]-n.x:n.target[1]-n.z;
   g.goal=g.pos+offset*((n.target[2]?Math.sin(n.yaw):Math.cos(n.yaw))<0?-1:1);
-  if(V>=15&&!g.riding)n.served.add(n.target[4]);n.lastStop=n.target;n.warning=0;arrive();resetInputs();scan13()
+  if(V>=15&&!g.riding)n.served.add(n.target[4]);n.lastStop=n.target;n.warning=0;arrive();resetInputs(true);scan13()
  }
 }
 function inside13(n,t){if(V===16&&n.deck)return false;
@@ -2557,6 +2605,23 @@ function scan13(){
 function nav13(n){
  let p=[n.x,n.z],d=hyp13(p,n.target),a=n.guide;if(V===16&&n.deck&&!a[1])return '湾岸線　出口へ';
  if(inside13(n,n.target))return '枠内で停車';
+ if(V===16&&a.length>=2){
+  let point=world16(n.x,n.z),i=1;
+  while(i<a.length-1&&hyp13(a[i],p)<6)i++;
+  let q=world16(...a[i]),angle=Math.atan2(q[0]-point[0],q[1]-point[1])-n.yaw;
+  if(n.deck)return '湾岸線　出口まで '+Math.ceil(Math.abs(a[1][1]-n.z))+' m';
+  if(d>14&&Math.cos(angle)<-.4)return g.riding?'目的地は後方':'お客さんは後方';
+  if(d>14&&Math.max(delta13(n.x),delta13(n.z))<=6&&Math.abs(Math.sin(angle))>.7)return Math.sin(angle)>0?'↱ ここを右折':'↰ ここを左折';
+  if(d>=15){
+   let j=i,length=hyp13(a[0],a[1]);
+   if(i>1)length+=hyp13(a[1],a[2]);
+   while(j<a.length-1){
+    let dx=a[j][0]-a[j-1][0],dz=a[j][1]-a[j-1][1],side=dz*(a[j+1][0]-a[j][0])-dx*(a[j+1][1]-a[j][1]);
+    if(Math.abs(side)>.01)return (length>7?Math.ceil(length)+' m 先 ':'')+(side>0?'↱ 右折':'↰ 左折');
+    length+=hyp13(a[j],a[j+1]);j++
+   }
+  }
+ }
  if(d<15||a.length<2){
   let f=(n.target[0]-n.x)*Math.sin(n.yaw)+(n.target[1]-n.z)*Math.cos(n.yaw);
   return (f<0?'後方 ':'あと ')+d.toFixed(1)+' m'
@@ -2599,7 +2664,7 @@ function map13(){
  if(V===16)g.city.lastMap=g.city.clock;
  let n=g.city,ctx=$('map12').getContext('2d'),s=Math.sin(n.yaw),c=Math.cos(n.yaw);
  let scale=g.riding?clamp13(105/Math.max(70,n.remaining),.75,1.28):1.34;
- let proj=([x,z])=>{if(V===16){let p=world16(x,z),o=world16(n.x,n.z);x=n.x+p[0]-o[0];z=n.z+p[1]-o[1]}return [130+scale*((x-n.x)*c-(z-n.z)*s),138-scale*((x-n.x)*s+(z-n.z)*c)]};
+ let o=V===16?world16(n.x,n.z):null;let proj=([x,z])=>{if(V===16){let p=world16(x,z);x=n.x+p[0]-o[0];z=n.z+p[1]-o[1]}return [130+scale*((x-n.x)*c-(z-n.z)*s),138-scale*((x-n.x)*s+(z-n.z)*c)]};
  function line(a,b,col,l){ctx.strokeStyle=col;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(...proj(a));ctx.lineTo(...proj(b));ctx.stroke()}
  ctx.fillStyle='#0c1732';ctx.fillRect(0,0,260,240);ctx.lineCap='round';
  let x=grid13(n.x),z=grid13(n.z);
@@ -2615,7 +2680,7 @@ function map13(){
   ctx.fillStyle=focus?'#ffca22':'#ffef9f';ctx.fill();
   ctx.lineWidth=3;ctx.strokeStyle=focus?'#fff':'#091328';ctx.stroke()
  }
- if(V>=14)for(let a of n.traffic){let [u,v]=proj([a.x,a.z]);ctx.fillStyle=a.braking?'#ee8393':'#bbcbee';ctx.fillRect(u-3,v-3,6,6)}
+ if(V>=14)for(let a of n.traffic){if(V===16&&!sameRoad16(n,a)&&Math.hypot(n.x-a.x,n.z-a.z)<32)continue;let [u,v]=proj([a.x,a.z]);ctx.fillStyle=a.braking?'#ee8393':'#bbcbee';ctx.fillRect(u-3,v-3,6,6)}
  if(n.chase){
   let [px,py]=proj([n.chase.x,n.chase.z]);px=clamp13(px,12,248);py=clamp13(py,12,228);
   ctx.beginPath();ctx.arc(px,py,10,0,Math.PI*2);ctx.fillStyle='#ff344e';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()
@@ -2894,7 +2959,7 @@ if(V>=14){g.city.ticket=null;resetInputs();paint14()}g.mode='end';g.time=g.spark
 let record=g.fare>best;
 if(record){best=g.fare;save(key,{fare:best,list:g.history})}
 put('record',money(best));
-let before=medals.filter(m=>!m[2]());
+if(V===16&&local14)Object.assign(book,career16());let before=medals.filter(m=>!m[2]());
 if(V>=7&&mode==='normal')save('ai'+V,model);
 if(V>=8){
 book.runs++;book.total+=g.fare;book.rides+=g.rides;book.perfect+=g.perfect;book.vips+=g.vips;
@@ -2970,6 +3035,11 @@ else await (document.documentElement.requestFullscreen||document.documentElement
 }catch{show('full',false)}};
 function frame(t){
 let dt=Math.max(0,(t-last)/1000);last=t;
+if(V===16){
+ if(document.hidden){requestAnimationFrame(frame);return}
+ if(dt>.65&&g.mode==='play')pause();
+ dt=Math.min(dt,.12);
+}
 if(V>=13&&g.mode==='ready'){if(V>=14)traffic14(g.city,Math.min(dt,.05));tick13(Math.min(dt,.05));dt=0}if(dt>.65&&g.mode==='play')pause();
 while(dt>0&&g.mode==='play'){let step=Math.min(dt,1/120);tick(step);dt-=step}
 if(g.mode!=='home')hud();
@@ -3009,6 +3079,7 @@ function open16(i,j,h){
  return !(mod(j,3)===2&&col===(mod(Math.floor(j/3),2)?3:1))
 }
 function edge16(i,j,d){
+ if(over16(i,j)&&!(d%2))return null;
  let x=i+(d===1?1:d===3?-1:0),z=j+(d===0?1:d===2?-1:0);
  if(!open16(Math.min(x,i),Math.min(j,z),d%2))return null;
  if(!(d%2)&&express16(i,Math.min(j,z)))z=j+(d===0?8:-8);
@@ -3033,23 +3104,44 @@ function surface16(x,z,deck){
  return dz<=6&&open16(Math.floor(x/64),j,1)
 }
 function clear16(n,x,z,a){
- let [u,v]=local16(x,z,a),deck=layer16(n,x,z);
+ let [u,v]=local16(x,z,a),[sideX,sideZ]=local16(x,z,a+Math.PI/2),deck=layer16(n,x,z);
  for(let d of [-1.38,0,1.38])for(let side of [-1,1]){
-  let X=x+d*u+side*.97*v,Z=z+d*v-side*.97*u;
+  let X=x+d*u+side*.93*sideX,Z=z+d*v+side*.93*sideZ;
   let nearRamp=mod(Z,768)<11||Math.abs(mod(Z,768)-512)<11;
   if(!surface16(X,Z,deck||nearRamp&&deck16(X,Z)))return false
  }
  return true
 }
 function recover16(n){
- let h=axis16(n),[u,v]=local16(n.x,n.z,n.yaw),sign=(h?u:v)>=0?1:-1;
- if(h&&delta13(n.x)<6&&!open16(Math.round(n.x/64)-(sign<0?1:0),Math.round(n.z/64),1))h=0;
- if(!h&&delta13(n.z)<6&&!n.deck&&!open16(Math.round(n.x/64),Math.round(n.z/64)-(sign<0?1:0),0))h=1;
- for(let lane of [1.45,4.22,-1.45,-4.22]){
-  let x=h?n.x:grid13(n.x)-sign*lane,z=h?grid13(n.z)+sign*lane:n.z;
-  if(!n.traffic.some(a=>a.deck===n.deck&&overlap14(x,z,h?Math.PI/2:0,a))){n.x=x;n.z=z;break}
+ let h=axis16(n),[u,v]=local16(n.x,n.z,n.yaw);
+ let best=null;
+ // Search the current road first. Test the full footprint, including the
+ // straight section ahead, rather than snapping the centre into a kerb.
+ for(let axis of [h,1-h]){
+  if(n.deck&&axis)continue;
+  if(!n.deck&&over16(Math.round(n.x/64),Math.round(n.z/64))&&axis===0&&delta13(n.z)<=6)continue;
+  let dir=(axis?u:v)>=0?1:-1;
+  for(let sign of [dir,-dir])for(let delta of [0,-2,2,-5,5,-8,8,-12,12]){
+   for(let lane of [1.45,4.22]){
+    let x=axis?n.x+delta:grid13(n.x)-lane*sign,z=axis?grid13(n.z)+lane*sign:n.z+delta;
+    if(layer16(n,x,z)!==n.deck)continue;
+    let cost=Math.hypot(x-n.x,z-n.z)+(axis===h?0:6)+(sign===dir?0:10)+(lane>2?1:0);
+    if(best&&cost>=best.cost)continue;
+    let yaw=yaw16(x,z,axis,sign);
+    if(!clear16(n,x,z,yaw)||!clear16(n,x+(axis?2*sign:0),z+(axis?0:2*sign),yaw))continue;
+    if(n.traffic.some(a=>sameRoad16(n,a)&&overlap14(x,z,axis?Math.PI/2:0,a)))continue;
+    best={x,z,yaw,cost}
+   }
+  }
  }
- n.yaw=yaw16(n.x,n.z,h,sign);g.v=n.warning=n.trail=0;n.gear=1;resetInputs();scan13()
+ if(best){n.x=best.x;n.z=best.z;n.yaw=best.yaw}
+ g.v=n.warning=n.trail=n.cut=0;n.gear=1;n.stall=false;n.rpm=900;n.launch=.8;n.clutch=false;n.autoHold=config.box===2;
+ n.lastMap=null;n.trace=[];trace15(n);resetInputs();scan13();
+ if(!best)note16('周囲に空きがありません。少し待ってから復帰')
+}
+function sameRoad16(a,b){
+ // At each ramp mouth the two flags change at slightly different times.
+ return a.deck===b.deck || ramp16(a.deck?a.z:b.z)<2.6
 }
 function slope16(n){
  let [dx,dz]=local16(n.x,n.z,n.yaw);
@@ -3083,10 +3175,10 @@ function path16(n,t){
     if(ends.some(b=>key(b)===idx)){paths.push(via);found++}
     for(let d=0;d<4;d++){
      let q=edge16(...r.p,d);if(!q||seen.has(key(q)))continue;
-     let cost=r.cost+hyp13(q,r.p),est=cost+hyp13(pt(q),t)/64;
+     let cost=r.cost+hyp13(q,r.p),est=cost+Math.abs(q[0]-t[0]/64)+Math.abs(q[1]-t[1]/64);
      todo.push({p:q,cost,via,est})
     }
-    todo.sort((a,b)=>b.est-a.est)
+    todo.sort((a,b)=>b.est-a.est||a.cost-b.cost)
    }
   }
   if(memo.size>100)memo.clear();memo.set(id,paths)
@@ -3094,6 +3186,8 @@ function path16(n,t){
  let best=Infinity,result=[a];
  for(let path of paths){
   let arr=[a],cost=0;
+  if(n.deck&&(path[0][1]-n.z)*Math.cos(n.yaw)<0)continue;
+  if(n.deck&&path.length>1&&Math.abs(path[0][1]-path[1][1])===512)cost+=600;
   for(let b of [...path,t]){
    let dist=hyp13(arr.at(-1),b);if(dist<.01)continue;
    cost+=dist;arr.push(b)
@@ -3128,7 +3222,7 @@ function shift16(by){
  if(config.box===2&&!clutch16())return note16('クラッチを切って変速');
  if(q<0&&Math.abs(g.v)>.3||q>0&&g.v<-.3)return note16('停車してから切り替え');
  if(q>0&&g.v>limits16[q]*1.04)return note16('減速してからシフトダウン');
- n.gear=q;n.cut=.13
+ if(q===n.gear)return;n.gear=q;n.cut=.13;if(Math.abs(g.v)<=.3)g.v=0
 }
 function restart16(){
  if(!active13()||!g.city.stall)return;
@@ -3151,9 +3245,10 @@ function initBox16(){
 function engine16(n,u,v,dt){
  let mt=manual16(),hard=config.box===2,gear=mt?n.gear:1;
  n.cut=Math.max(0,(n.cut||0)-dt);
- let clutch=hard&&clutch16(),free=mt&&(clutch||!gear||n.cut>0||n.stall);
+ if(u.go||gear!==1||clutch16())n.autoHold=false;
+ let clutch=hard&&(clutch16()||n.autoHold),free=mt&&(clutch||!gear||n.cut>0||n.stall);
  if(mt)n.reverse=gear===-1;
- let stop=u.brake||u.stop&&(mt||!n.reverse)||!mt&&u.go&&v<0;
+ let stop=u.brake||u.stop&&(mt||!n.reverse)||u.go&&(n.reverse?v>0:v<0);
  if(stop&&!n.braking&&v>1&&g.riding)g.brakes++;
  n.braking=stop;g.press=u.go&&!stop;
  let grade=slope16(n),limit=vmax+(n.deck?10:0);
@@ -3162,7 +3257,7 @@ function engine16(n,u,v,dt){
  if(hard&&!free&&Math.abs(v)<.85){
   if(g.press&&(gear===1||gear===-1))n.launch=.6;
   else n.launch=Math.max(0,(n.launch||0)-dt);
-  if(!n.launch){n.stall=true;free=true}
+  if(!n.launch){n.stall=true;free=true;n.rpm=0}
  }
  n.rpm=n.stall?0:free?clamp13(n.rpm+(g.press?7400:-9500)*dt,900,6800):Math.max(900,rpm);
  if(stop||free||!n.reverse&&!g.press||mt&&!g.press){
@@ -3198,8 +3293,8 @@ function display16(n){
   put('meters',label);
   put('wish',n.deck?'高架区間　／　'+(grade>0?'＋':'')+grade+'%　／　80 km/h':g.free?'フリー走行　／　時間無制限':'黄色い点を探そう')
  }
- if(entry&&!g.free&&n.target)put('wish','↑ 湾岸線　← 市街地 →');
- if(n.deck&&!n.ticket&&a.dist>75){show('signal14',false)}
+ if(entry&&!g.free&&!g.riding&&n.target)put('wish','↑ 湾岸線　← 市街地 →');
+ if(n.deck&&!n.ticket&&a.dist>75)show('signal14',false);
  if(!n.chase&&!n.ticket&&n.clock<n.infoEnd)put('notice',n.info);
  if(!n.chase&&n.stall)put('notice','クラッチを切って再始動');
  put('pc13',mt?'W 加速　S 制動　A D 操舵　Q −　E ＋　'+(hard?'Shift クラッチ　I 始動　':'')+'C 視点':'W 加速　S 制動・後退　A D 操舵　C 視点　R 復帰');
@@ -3208,6 +3303,7 @@ function display16(n){
 
 function map16(n,line,bx,bz,scale){
  function arc(a,b,color,width){
+  if(Math.min(Math.abs(a[0]-n.x),Math.abs(b[0]-n.x))>310/scale&&Math.sign(a[0]-n.x)===Math.sign(b[0]-n.x)||Math.min(Math.abs(a[1]-n.z),Math.abs(b[1]-n.z))>310/scale&&Math.sign(a[1]-n.z)===Math.sign(b[1]-n.z))return;
   let steps=Math.ceil(hyp13(a,b)/16),last=a;
   for(let i=1;i<=steps;i++){
    let q=[a[0]+(b[0]-a[0])*i/steps,a[1]+(b[1]-a[1])*i/steps];
@@ -3222,7 +3318,7 @@ function map16(n,line,bx,bz,scale){
  for(let i=1;i<n.guide.length;i++)arc(n.guide[i-1],n.guide[i],'#ffda49',6)
 }
 
-if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWorld();if(V===12)setupCity();if(V>=13)input13();put('vers','v'+V);document.title='深夜タクシー v'+V+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
+if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWorld();if(V===12)setupCity();if(V>=13)input13();const releaseName=V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
 
 })();
 </script>
