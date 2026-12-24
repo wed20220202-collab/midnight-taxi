@@ -5,6 +5,7 @@ const canvas=$('scene'),ctx=canvas.getContext('2d');
 $('game').classList.add('drive3');
 $('logo').insertAdjacentHTML('afterend','<div class="wordmark"><b>深夜</b><b>タクシー</b></div>');
 $('tools').insertAdjacentHTML('afterbegin','<button id="camBtn" aria-label="カメラ切替" class="icon" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>');
+document.querySelector('.drive .speed').append($('lineInfo'));
 let high=!!read('elevated'),rot=.93,drag=null,hold=0,theta=.93;
 function switchCam(){high=!high;save('elevated',high);$('camBtn').classList.toggle('active',high)}
 $('camBtn').onclick=switchCam;
@@ -71,7 +72,7 @@ pen.beginPath();pen.arc(x,y,r,0,TAU);pen.fillStyle=col;pen.fill()
 function stroke(x,y,u,v,width,col){pen.beginPath();pen.moveTo(x,y);pen.lineTo(u,v);pen.lineWidth=width;pen.strokeStyle=col;pen.stroke()}
 function textAt(s,x,y,z,size,col,tilt=0){
 let p=pt(x,y,z);if(p[3]<.5)return;
-pen.save();pen.translate(p[0],p[1]);pen.transform(1,tilt,0,1,0,0);pen.fillStyle=col;pen.font='900 '+max(2,p[2]*size)+'px Arial,sans-serif';pen.textAlign='center';pen.textBaseline='middle';pen.fillText(s,0,0);pen.restore()
+pen.save();pen.translate(p[0],p[1]);let sx=tilt?max(.12,(dist*cs+z)/p[3]):1;pen.transform(sx,tilt*sx,0,1,0,0);pen.fillStyle=col;pen.font='900 '+max(2,p[2]*size)+'px Arial,sans-serif';pen.textAlign='center';pen.textBaseline='middle';pen.fillText(s,0,0);pen.restore()
 }
 function background(){
 sky=document.createElement('canvas');sky.width=w;sky.height=h;let saved=pen;pen=sky.getContext('2d');
@@ -116,6 +117,21 @@ dot(cx,top,1.8,'#ff4747')
 for(let i=0;i<32;i++){let a=TAU*i/32,x=cx+R*cos(a),y=b-R+R*sin(a);
 stroke(cx,b-R,x,y,1,'#74e7ff');stroke(x,y,cx+R*cos(a+TAU/32),b-R+R*sin(a+TAU/32),2,'#76ffe1');dot(x,y,R*.042,i%2?'#ffcc74':'#ff58b9')}
 }
+// Reflected skyline, then nearer ripples on the bay.
+let horizonY=round(horizon);
+if(area!==2){
+pen.fillStyle=grad(horizonY,horizonY+h*.37,'#332e61','#1c244f','#141d41','#101633');pen.fillRect(0,horizonY,w,h);
+let rnd=seed(672+area);
+for(let j=0;j<84;j++){
+let x=j===0?cx:rnd()*w,len=h*(j===0?.21:rnd()*.14+.02);
+let col=j===0?'#ff7337':['#729bff','#ff909f','#ffde9b','#617ffc','#94d8ff'][j%5];
+halo(x,horizonY+len*.38,h*.017,len*.84,col+'37');
+for(let i=0;i<45;i++){
+let k=rnd(),X=x+(rnd()-.5)*(.008+.022*k)*h;
+pen.fillStyle=col+(i%3===0?'55':'2c');pen.fillRect(X,horizonY+k*len,rnd()*h*.016+1,rnd()*h*.002+1)
+}}
+for(let i=0;i<480;i++){pen.fillStyle='#b7d5ff1a';pen.fillRect(rnd()*w,horizonY+rnd()*h*.28,rnd()*h*.054+2,1)}
+}
 pen=saved
 }
 
@@ -125,7 +141,12 @@ let x=side<0?-11:13,sz=8.8,top=6+mod(i*13,17),a=z-sz,b=z+sz;
 let p=pt(x,0,a),q=pt(x,0,b);
 if(q[3]<1||(p[3]>1&&max(p[0],q[0])<0&&side<0)||(p[3]>1&&min(p[0],q[0])>w&&side>0))return;
 let dark=i%2?'#151a38':'#20234c',light=['#f257b0','#82dfff','#ff9869','#84a4ff'][mod(i,4)];
-end('#10142d',a,x,x+side*8,0,top);wall(dark,x,a,b,0,top);
+end('#10142d',a,x,x+side*8,0,top);
+for(let row=1;row<top-1;row+=2.4)for(let col=0;col<4;col++){
+let u=x+(.46+col*1.94)*side;
+end(mod(col*4+floor(row)+i,5)<2?'#727dbe':'#273054',a,u,u+1.53*side,row,row+1.35)
+}
+wall(dark,x,a,b,0,top);
 wall('#444874',x,a,b,top-.21,top);
 for(let y=4;y<top-1;y+=2.4){
 for(let j=0;j<6;j++){
@@ -153,15 +174,22 @@ function street(t,g,home){
 let offset=home?0:g.pos;
 let a0=mod(-offset,18);
 pen.drawImage(sky,0,0);
-pen.fillStyle=grad(horizon,h,'#66618a','#313955','#1e233c','#141729','#0d1021');pen.fillRect(0,horizon,w,h-horizon);
+if(area!==2){
+for(let i=0;i<54;i++){
+let x=mod(i*217+sin(i+t)*7-offset*.09,w),y=horizon+mod(i*59,.16*h);stroke(x,y,x+4+sin(i+t*2)*4,y,1.1,'#f3c6e86b')
+}
+}else{pen.fillStyle='#20213e';pen.fillRect(0,horizon,w,h-horizon)}
+let surface=grad(horizon,h,'#595678','#313955','#1e233c','#141729','#0d1021');
+road(surface,-2.56,5.82,-26,1100);
+
 for(let i=7;i>=-2;i--){
 let z=i*18+a0,idx=round((offset+z)/18);
 if(area===2){cityBlock(-1,z,idx);cityBlock(1,z,idx+2)}
-if(area===0&&!home&&idx%4===2)cityBlock(1,z,idx);
+if(area===0&&!home&&mod(idx,6)===2){road('#182242',6.7,25,z-9,z+9);cityBlock(1,z,idx)}
 }
 for(let i=0;i<2;i++){
 let x=i?5.8:-2.55,d=i?1:-1;
-road('#333859',x,x+d*6,-18,160,.06);
+road('#333859',x,x+d*(area===2?8:1.25),-18,500,.06);
 road('#d3d7ed',x-d*.41,x-d*.31,-18,160);
 road('#111c32',x-d*.25,x,-18,160);
 for(let j=8;j>=-2;j--){
@@ -402,7 +430,7 @@ let width=round(innerWidth*ratio),height=round(innerHeight*ratio),portrait=width
 if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
 let target=home?rot:0;
 theta=home?rot:theta+(target-theta)*.165;
-let scale=home?min(height*.133,width*.197):min(height*(high?.078:.093),width*.148);
+let scale=home?min(height*.133,width*.176):min(height*(high?.078:.093),width*.148);
 camera(width,height,theta,home?8.7:(high?12.2:10.75)+g.v*.042,scale,home?(portrait?.326:.284):high?.215:.301,home?(portrait?.507:.49):.545);
 let key=[w,h,area,horizon].join('_');if(key!==sceneKey){sceneKey=key;background()}
 street(t,g,home);

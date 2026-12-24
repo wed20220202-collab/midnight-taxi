@@ -32,3 +32,20 @@
 .drive3 h1{top:17.5%}.drive3 h1 span{font-size:2.7vh}
 .drive3 #notice{padding:4px 8px}.drive3 .route{top:15.5%}
 }
+.drive3 #notice,.drive3 #forecast{top:73.6%;max-height:6vh}
+.drive3 #notice{font-size:clamp(14px,2.2vh,20px);line-height:1.28;padding: .75vh 14px}
+.drive3 #forecast{display:flex;justify-content:center;gap:12px;align-items:center;width:min(89vw,350px);padding:1vh 14px}
+.drive3 #strip{flex:1;height:8px}.drive3 #prediction{margin-top:0;font-size:14px}
+.drive3 #lineInfo{position:static;display:inline;transform:none;font-size:clamp(13px,1.95vh,17px);margin-left:13px;color:#ffda50;letter-spacing:0}
+.drive3 .speed{white-space:nowrap;font-size:14px}
+.drive3 .speed strong{font-size:clamp(18px,3vh,31px)}
+.drive3 .drive{top:87.5%}
+@media(max-height:570px){
+.drive3 #lineInfo{display:block;margin:2px 0;max-width:27vw;font-size:12px;white-space:normal;text-align:right}
+.drive3 .speed{text-align:right}
+.drive3 #notice,.drive3 #forecast{top:74%;max-height:9vh}
+.drive3 #forecast{width:290px}
+.drive3 #prediction{font-size:13px}
+.drive3 #strip{height:6px}
+.drive3 #marker{height:15px}
+}
