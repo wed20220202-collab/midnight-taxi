@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>深夜タクシー | MIDNIGHT TAXI</title>
-<meta name="description" content="ハンドルを握って夜の街を自由に走ろう。90秒のタクシー営業と時間無制限のフリー走行。">
+<meta name="description" content="ハンドルを握って夜の街を自由に走ろう。4車線の街でお客さんを探そう。時間無制限の深夜営業。">
 <meta name="theme-color" content="#090d2e">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css"><link rel="stylesheet" href="wheel.css"><link rel="stylesheet" href="patrol.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css"><link rel="stylesheet" href="wheel.css"><link rel="stylesheet" href="patrol.css"><link rel="stylesheet" href="pursuit.css">
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
-<meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で90秒の売上勝負！">
+<meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で時間無制限のタクシー営業！">
 </head>
 <body>
 <main id="game">
@@ -30,7 +30,7 @@
 <button id="pause" class="icon" aria-label="一時停止" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
 </div>
 <section id="run" hidden>
-<div class="stats"><strong id="fare">¥0</strong><span id="clock">90.0 秒</span></div>
+<div class="stats"><strong id="fare">¥0</strong><span id="clock">0 組</span></div>
 <canvas id="map12" width="260" height="240" hidden aria-label="進行方向を上にしたミニマップ"></canvas>
 <div id="choices12" hidden>
 <button data-turn="-1" aria-label="左折"><b>↰</b><span id="left12"></span></button>
@@ -40,7 +40,10 @@
 <div id="lineInfo"></div>
 <div id="forecast"><div id="strip"><div id="band"></div><div id="marker"></div></div><div id="prediction"></div></div>
 <div id="signal14" hidden><i></i><i></i><i></i><span id="lamp14"></span><span id="secs14"></span></div>
-<div id="citation14" role="status" hidden>
+<div id="pursuit15" hidden>
+<canvas id="rear15" width="520" height="126" aria-label="パトカーを確認するバックミラー"></canvas>
+<div class="radar15"><b id="wanted15">追跡中</b><div><div id="gap15"></div></div><span id="range15"></span></div>
+</div><div id="citation14" role="status" hidden>
 <div class="police14"><span>警視庁</span> 交通取締中</div>
 <strong id="reason14"></strong><div id="loss14"></div><div id="cash14"></div>
 <div id="detain14"></div><div class="track14"><div id="bar14"></div></div>
@@ -72,5 +75,5 @@
 <div class="check"></div>
 <h2 id="heading"></h2>
 <div id="content"></div><div id="buttons"></div></dialog>
-</main><script src="night.js"></script><script src="roads14.js"></script><script src="driver14.js"></script>
+</main><script src="night.js"></script><script src="roads15.js"></script><script src="driver15.js"></script>
 </body></html>

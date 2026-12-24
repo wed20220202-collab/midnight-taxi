@@ -1,0 +1,23 @@
+
+#pursuit15{position:absolute;left:50%;top:var(--top);transform:translateX(-50%);width:min(355px,37vw,46vh);padding:3px 3px 4px;background:#0a1228f5;border-radius:18px;border:2px solid #ee6576;box-shadow:0 3px 15px #080d20a0,0 0 18px #ff435936;pointer-events:none}
+#rear15{border-radius:13px 13px 5px 5px;display:block;image-rendering:auto;width:100%;height:auto;background:#162137}
+.radar15{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 0;gap:9px;white-space:nowrap;font-size:clamp(13px,2vh,17px)}
+#wanted15{color:#ff94a3}
+.radar15>div{flex:1;background:#303d5a;height:6px;overflow:hidden;border-radius:8px}
+#gap15{background:linear-gradient(90deg,#ff516e,#ffd362 55%,#4bffdb);height:100%}
+#range15{font-weight:900;min-width:45px;text-align:right}
+.pursued15 .route{visibility:hidden}
+.pursued15 #run:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 46px #ff1e4452}
+.pursued15 #notice{color:#fff7eb;border-color:#fc7f85}
+.city15 .stats #clock{color:#6feeda!important}
+.city15 #wish{white-space:normal}
+@media(max-width:760px) and (min-height:551px){
+ #pursuit15{left:31%;top:calc(var(--top) + 54px);transform:none;width:min(65vw,22vh + 61px);border-radius:13px}
+ .radar15{font-size:12px;padding:2px 4px 0;gap:6px}
+ #rear15{border-radius:8px}
+}
+@media(max-height:550px){
+ #pursuit15{width:min(40vw,51vh);top:7px;padding:2px;border-radius:11px}
+ .radar15{font-size:11px;padding:1px 4px;gap:4px}
+ #rear15{border-radius:7px}
+}
