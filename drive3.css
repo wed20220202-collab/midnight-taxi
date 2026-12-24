@@ -1,0 +1,34 @@
+.drive3 #scene{image-rendering:auto;cursor:grab;touch-action:none}
+.drive3 #scene:active{cursor:grabbing}
+.drive3 #logo{display:none}
+.drive3 h1{pointer-events:none;top:18%;width:100%;white-space:nowrap}
+.wordmark{display:flex;justify-content:center;align-items:center;transform:skew(-11deg) rotate(-3deg);font-size:min(12.8vw,10.6vh);line-height:1.18;font-weight:1000;letter-spacing:-.055em;filter:drop-shadow(0 .055em 0 #090b1b) drop-shadow(0 4px 12px #030317aa)}
+.wordmark b{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:1000;color:#fffefa;-webkit-text-stroke:.045em currentColor;text-shadow:0 .048em #8eb1ce,0 .09em #304167,0 .1em .04em #0a1333}
+.wordmark b+b{color:#ffda35;text-shadow:0 .048em #f39717,0 .09em #a9411f,0 .1em .04em #0a1333}
+.drive3 h1 span{transform:rotate(-3deg);font-size:min(3.6vw,2.15vh);margin-top:1.9vh;letter-spacing:.42em;text-shadow:0 0 8px #080520,0 2px 3px #050a20}
+.drive3 .icon,.drive3 #best,.drive3 .stats{background:#0b112acf;border-color:#a6b3df6b;border-radius:14px;box-shadow:inset 0 1px 0 #f5faff1a,0 4px 9px #05061563}
+.drive3 #start,.drive3 #pedal{border-radius:16px}
+.drive3 #camBtn.active{color:#ffda50;border-color:#ffda50}
+.drive3 .sample{width:min(255px,70vw);image-rendering:auto}
+.drive3 #notice,.drive3 #forecast{top:36%}
+.drive3 .route{top:16%;pointer-events:none}
+.drive3 #meters{font-size:clamp(25px,4.6vh,46px);line-height:1.28;margin-bottom:.5vh}
+.drive3 #dest{font-size:clamp(18px,2.7vh,26px)}
+.drive3 #lineInfo{top:73.4%}
+.drive3 #ribbon{font-size:clamp(14px,1.95vh,19px);color:#ffe998}
+.drive3 #wish{background:#070e24cd;box-shadow:0 2px 8px #0808203a}
+.drive3 #forecast{background:#060b20e8;border:1px solid #a8c6fa80;border-radius:12px;box-shadow:0 4px 14px #10122a80}
+.drive3 .gold{box-shadow:inset 0 3px #fff28a,inset 0 -3px #ffad15,0 4px #c26915,0 6px #09071b,0 8px 20px #03032180}
+.drive3 .gold:active,.drive3 .gold.on{box-shadow:inset 0 3px #e58a18,0 4px #09071b}
+.drive3 #ribbon,.drive3 #notice,.drive3 #forecast,.drive3 #lineInfo{pointer-events:none}
+@media(max-aspect-ratio:1/1){
+.drive3 h1{top:20.5%}.drive3 .route{top:20%}
+.drive3 #notice,.drive3 #forecast{top:35.7%}
+}
+@media(max-width:360px){.drive3 #tools{gap:4px}.drive3 #best{padding:0 6px}.drive3 #vers{width:44px}}
+@media(max-height:550px){
+.drive3 #notice,.drive3 #forecast{top:37%}
+.drive3 #dest{font-size:4vh}.drive3 #meters{font-size:5vh}.drive3 #wish{font-size:13px}
+.drive3 h1{top:17.5%}.drive3 h1 span{font-size:2.7vh}
+.drive3 #notice{padding:4px 8px}.drive3 .route{top:15.5%}
+}
