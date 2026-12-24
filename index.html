@@ -5,14 +5,14 @@
 <title>深夜タクシー | MIDNIGHT TAXI</title>
 <meta name="description" content="ハンドルを握って夜の街を自由に走ろう。90秒のタクシー営業と時間無制限のフリー走行。">
 <meta name="theme-color" content="#090d2e">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css"><link rel="stylesheet" href="wheel.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css"><link rel="stylesheet" href="wheel.css"><link rel="stylesheet" href="patrol.css">
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
 <meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で90秒の売上勝負！">
 </head>
 <body>
 <main id="game">
 <canvas id="scene" aria-hidden="true"></canvas>
-<div id="home">
+<div id="home"><div id="balance14" hidden></div>
 <div id="best"><svg viewBox="0 0 20 18" width="25" fill="#ffce36"><path fill-rule="evenodd" d="M4 0h12v2h4v6h-2v2h-4v1h-2v3h3v2h2v2H3v-2h2v-2h3v-3H6v-1H2V8H0V2h4zm0 4H2v3h2zm12 0v3h2V4z"/></svg> 最高売上 <strong id="record">¥0</strong></div>
 <h1 aria-label="深夜タクシー"><canvas id="logo" aria-hidden="true"></canvas><span><i></i>MIDNIGHT TAXI<i></i></span></h1>
 <div id="ribbon"></div>
@@ -39,6 +39,12 @@
 </div><div class="route"><div id="dest"></div><div id="meters"></div><div id="wish"></div></div>
 <div id="lineInfo"></div>
 <div id="forecast"><div id="strip"><div id="band"></div><div id="marker"></div></div><div id="prediction"></div></div>
+<div id="signal14" hidden><i></i><i></i><i></i><span id="lamp14"></span><span id="secs14"></span></div>
+<div id="citation14" role="status" hidden>
+<div class="police14"><span>警視庁</span> 交通取締中</div>
+<strong id="reason14"></strong><div id="loss14"></div><div id="cash14"></div>
+<div id="detain14"></div><div class="track14"><div id="bar14"></div></div>
+</div>
 <div id="notice" aria-live="polite"></div>
 <div class="drive"><div class="speed"><strong id="km">0</strong> km/h</div>
 <button id="pedal" class="gold">長押しで加速</button>
@@ -66,5 +72,5 @@
 <div class="check"></div>
 <h2 id="heading"></h2>
 <div id="content"></div><div id="buttons"></div></dialog>
-</main><script src="night.js"></script><script src="streets.js"></script><script src="taxi13.js"></script>
+</main><script src="night.js"></script><script src="roads14.js"></script><script src="driver14.js"></script>
 </body></html>
