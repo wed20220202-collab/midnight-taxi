@@ -1,0 +1,57 @@
+
+.city13 .menu{width:min(93vw,440px);display:grid;grid-template-columns:1.32fr 1fr;gap:2.4vh 10px}
+.city13 #start,.city13 #free13{font-size:clamp(16px,min(4.7vw,2.8vh),24px);width:100%;height:clamp(46px,7.6vh,70px);gap:7px;white-space:nowrap}
+.city13 #free13{border-radius:15px;background:linear-gradient(#273957,#101931);border:2px solid #96afc9;box-shadow:inset 0 2px #ffffff29,0 4px #060c1e;color:#e9faff}
+.city13 #free13:hover{border-color:#ffda47;color:#ffda47}
+.city13 nav{grid-column:1/-1}
+.city13 .drive,.city13 #forecast{display:none}
+#cockpit13{--inset:max(12px,env(safe-area-inset-bottom));--bottom:calc(var(--inset) + 4vh);--size:min(37vw,24vh,196px);--space:clamp(13px,5vw,110px)}
+#wheel13,#pedals13{position:absolute;bottom:var(--bottom);user-select:none;touch-action:none}
+#wheel13{width:var(--size);height:var(--size);left:var(--space);cursor:ew-resize;filter:drop-shadow(0 6px 7px #0008);border-radius:50%;background:#0a102ba6}
+#rim13{width:100%;height:100%;pointer-events:none}
+#pedals13{right:var(--space);display:flex;gap:clamp(8px,1.5vw,18px);align-items:flex-end}
+#pedals13 button,#reset13{background:linear-gradient(#273454,#101831);border:2px solid #859abc;border-radius:16px;box-shadow:inset 0 2px #ffffff1c,0 4px #070c21;display:flex;gap:7px;flex-direction:column;font-size:clamp(12px,1.95vh,17px);touch-action:none}
+#pedals13 button{width:clamp(65px,19vw,103px);height:calc(var(--size)*.68);color:#ffafa7}
+#pedals13 #gas13{background:linear-gradient(#ffdf57,#ffb818);color:#1b1624;border-color:#fff084;height:calc(var(--size)*.95);box-shadow:0 4px #c76c10,0 7px #070c21}
+#pedals13 svg,#reset13 svg{width:clamp(25px,5.2vh,44px);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#pedals13 button.held{transform:translateY(4px);filter:brightness(.87)}
+#pedals13 #stop13.held{background:#a63047;color:white}
+#cockpit13 #reset13{position:absolute;top:calc(var(--top) + 64px);right:var(--edge);font-size:13px;flex-direction:row;gap:4px;height:36px;padding:0 10px;border-radius:10px}
+#reset13 svg{width:18px}
+#tips13,#dash13{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:clamp(13px,1.9vh,17px);text-shadow:0 2px 5px #070816;pointer-events:none}
+#tips13{bottom:var(--inset);color:#d1def9}
+#dash13{bottom:calc(var(--bottom) + 3vh);padding:7px 14px;border-radius:13px;background:#0c142db8}
+#dash13 .speed{display:inline;position:static;text-align:center}
+#dash13 #km{font-size:clamp(25px,5vh,46px);font-style:italic}
+#dash13 #lineInfo{display:block;margin:1px auto 0;font:700 clamp(12px,2vh,17px) monospace;color:#ffdf65;max-width:none}
+#gear13{display:inline-flex;color:#67f4ed;border:1px solid #67f4ed;border-radius:6px;align-items:center;justify-content:center;width:1.56em;height:1.56em;vertical-align:5px;margin-right:9px}
+.city13 #notice{top:68%;max-height:none}
+#coach13{display:none}
+@media(pointer:coarse),(max-width:680px){#pc13{display:none}#coach13{display:inline}}
+@media(max-width:760px) and (min-height:551px){
+#cockpit13{--space:4vw;--size:min(39vw,22vh);--bottom:calc(var(--inset) + 5vh)}
+#cockpit13 #reset13{top:calc(var(--top) + 67px + min(25vw,14vh));left:3vw;right:auto;width:min(27vw,15vh);height:31px}
+#dash13{bottom:calc(var(--bottom) + var(--size) + 1vh);padding:2px 10px}
+#dash13 #km{font-size:27px}
+#dash13 #lineInfo{display:inline;margin-left:10px;font-size:13px}
+.city13 #notice{top:64%;font-size:14px}
+.city13 #meters{font-size:clamp(17px,5vw,27px)}
+.city13 #wish{font-size:12px}
+.city13 .stats{gap:6px;padding:0 9px}
+.city13 #fare,.city13 #clock{font-size:clamp(14px,4.3vw,18px)}
+}
+@media(max-height:550px){
+#cockpit13{--size:min(25vw,36vh);--bottom:calc(var(--inset) + 4vh);--space:3vw}
+.city13 .menu{display:flex;width:97%;gap:1.4vw}
+.city13 #start,.city13 #free13{width:24vw;height:11vh;min-height:34px;font-size:clamp(13px,2.35vw,18px);border-radius:10px}
+.city13 nav{width:auto}
+#cockpit13 #reset13{top:50px;height:29px;padding:0 6px}
+#pedals13 button{width:clamp(58px,12vw,80px);gap:3px;border-radius:10px}
+#dash13{bottom:var(--bottom);padding:2px 9px}
+#dash13 #km{font-size:22px}
+#tips13{font-size:11px}
+.city13 #notice{font-size:12px;top:69%;max-width:44vw}
+.city13 .route{top:16%;width:47%}
+}
+@media(max-height:695px) and (min-height:551px){.city13 #notice{top:60%}.city13 .menu{gap:11px 9px}}
+@media(max-width:360px){.city13 #tools{gap:4px}.city13 .icon{width:36px;height:36px}.city13 #best{font-size:12px}}

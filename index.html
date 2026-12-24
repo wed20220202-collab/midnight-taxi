@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>深夜タクシー | MIDNIGHT TAXI</title>
-<meta name="description" content="90秒でいくら稼げる？ ドット絵の東京を走る、ワンタッチのタクシーゲーム。長押しで加速、離して停車！">
+<meta name="description" content="ハンドルを握って夜の街を自由に走ろう。90秒のタクシー営業と時間無制限のフリー走行。">
 <meta name="theme-color" content="#090d2e">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css"><link rel="stylesheet" href="drive3.css?build=2"><link rel="stylesheet" href="junction.css"><link rel="stylesheet" href="wheel.css">
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
-<meta property="og:description" content="長押しで加速、離してピタッ。夜の東京で90秒の売上勝負！">
+<meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で90秒の売上勝負！">
 </head>
 <body>
 <main id="game">
@@ -18,7 +18,7 @@
 <div id="ribbon"></div>
 <div class="menu">
 <button class="gold" id="start"><svg viewBox="0 0 12 14" width="20" fill="currentColor"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0z"/></svg>営業開始</button>
-<nav>
+<button id="free13" hidden>フリー走行</button><nav>
 <button id="garage"><svg viewBox="0 0 24 24"><path d="M2 19v-7l3-7h14l3 7v7M2 12h20M6 15v1m12-1v1M4 20v2m16-2v2M2 19h20"/></svg>車庫</button>
 <button id="setup"><svg viewBox="0 0 24 24"><path d="M2 6h8m4 0h8M2 18h12m4 0h4"/><circle cx="12" cy="6" r="3"/><circle cx="16" cy="18" r="3"/></svg>営業設定</button>
 <button id="records"><svg viewBox="0 0 24 24"><path d="M3 3v18h19M8 16v-5m5 5V4m5 12V8"/></svg>成績</button>
@@ -43,10 +43,28 @@
 <div class="drive"><div class="speed"><strong id="km">0</strong> km/h</div>
 <button id="pedal" class="gold">長押しで加速</button>
 <div id="hint">離すとブレーキ</div></div>
-</section>
+<div id="cockpit13" hidden>
+<button id="reset13" aria-label="車を道路に復帰" title="道路に復帰 (R)"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>復帰</button>
+<div id="wheel13" aria-label="ハンドルを左右にドラッグ">
+<svg id="rim13" viewBox="0 0 180 180" fill="none">
+<defs><linearGradient id="metal13" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8eeff"/><stop offset=".4" stop-color="#73859f"/><stop offset="1" stop-color="#303852"/></linearGradient></defs>
+<circle cx="90" cy="90" r="77" stroke="#05091a" stroke-width="23"/>
+<circle cx="90" cy="90" r="77" stroke="url(#metal13)" stroke-width="19"/>
+<circle cx="90" cy="90" r="77" stroke="#202a44" stroke-width="15"/>
+<path d="M11 69Q90 90 169 69L167 96Q107 93 102 164H78Q73 93 13 96Z" fill="url(#metal13)" stroke="#0a132a" stroke-width="3"/>
+<path d="M15 82L69 91M165 82L111 91M90 110V160" stroke="#141f35" stroke-width="9"/>
+<circle cx="90" cy="90" r="30" fill="#111c32" stroke="#485e7e" stroke-width="3"/>
+<circle cx="90" cy="90" r="21" stroke="#ffd243" stroke-width="2"/>
+<path d="M78 79H102V86H94V102H86V86H78Z" fill="#ffcf28"/>
+<path d="M83 13H97" stroke="#ffce2a" stroke-width="18"/>
+</svg></div>
+<div id="dash13"><div><b id="gear13">D</b><span id="speed13"></span></div></div>
+<div id="pedals13"><button id="stop13" aria-label="ブレーキ・停車後に押し直して後退"><svg viewBox="0 0 42 32"><rect x="2" y="7" width="38" height="21" rx="5"/><path d="M11 13v9m7-9v9m7-9v9m7-9v9"/></svg><span id="stopText13">ブレーキ</span></button>
+<button id="gas13" aria-label="アクセル"><svg viewBox="0 0 42 46"><rect x="9" y="2" width="24" height="42" rx="5"/><path d="M16 10v26m5-26v26m5-26v26"/></svg>アクセル</button></div>
+<div id="tips13"><span id="coach13"></span><span id="pc13">W 加速　S ブレーキ・後退　A D ハンドル　R 復帰</span></div></div></section>
 <dialog id="panel" aria-labelledby="heading">
 <div class="check"></div>
 <h2 id="heading"></h2>
 <div id="content"></div><div id="buttons"></div></dialog>
-</main><script src="night.js"></script><script src="district.js"></script><script src="citydrive.js"></script>
+</main><script src="night.js"></script><script src="streets.js"></script><script src="taxi13.js"></script>
 </body></html>
