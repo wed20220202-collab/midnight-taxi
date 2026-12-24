@@ -5,7 +5,9 @@
 <title>深夜タクシー | MIDNIGHT TAXI</title>
 <meta name="description" content="90秒でいくら稼げる？ ドット絵の東京を走る、ワンタッチのタクシーゲーム。長押しで加速、離して停車！">
 <meta name="theme-color" content="#090d2e">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shift.css">
+<meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
+<meta property="og:description" content="長押しで加速、離してピタッ。夜の東京で90秒の売上勝負！">
 </head>
 <body>
 <main id="game">
@@ -13,11 +15,16 @@
 <div id="home">
 <div id="best"><svg viewBox="0 0 20 18" width="25" fill="#ffce36"><path fill-rule="evenodd" d="M4 0h12v2h4v6h-2v2h-4v1h-2v3h3v2h2v2H3v-2h2v-2h3v-3H6v-1H2V8H0V2h4zm0 4H2v3h2zm12 0v3h2V4z"/></svg> 最高売上 <strong id="record">¥0</strong></div>
 <h1 aria-label="深夜タクシー"><canvas id="logo" aria-hidden="true"></canvas><span><i></i>MIDNIGHT TAXI<i></i></span></h1>
+<div id="ribbon"></div>
 <div class="menu">
 <button class="gold" id="start"><svg viewBox="0 0 12 14" width="20" fill="currentColor"><path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0z"/></svg>営業開始</button>
-<button class="plain" id="help"><b>?</b>遊び方</button>
+<nav>
+<button id="garage"><svg viewBox="0 0 24 24"><path d="M2 19v-7l3-7h14l3 7v7M2 12h20M6 15v1m12-1v1M4 20v2m16-2v2M2 19h20"/></svg>車庫</button>
+<button id="setup"><svg viewBox="0 0 24 24"><path d="M2 6h8m4 0h8M2 18h12m4 0h4"/><circle cx="12" cy="6" r="3"/><circle cx="16" cy="18" r="3"/></svg>営業設定</button>
+<button id="records"><svg viewBox="0 0 24 24"><path d="M3 3v18h19M8 16v-5m5 5V4m5 12V8"/></svg>成績</button>
+<button id="help">遊び方</button></nav>
 </div></div>
-<div id="tools">
+<div id="tools"><button id="vers" class="icon" aria-label="バージョン選択"></button>
 <button id="how" class="icon" aria-label="遊び方">?</button>
 <button id="full" class="icon" aria-label="全画面切り替え"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
 <button id="pause" class="icon" aria-label="一時停止" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
@@ -25,6 +32,8 @@
 <section id="run" hidden>
 <div class="stats"><strong id="fare">¥0</strong><span id="clock">90.0 秒</span></div>
 <div class="route"><div id="dest"></div><div id="meters"></div><div id="wish"></div></div>
+<div id="lineInfo"></div>
+<div id="forecast"><div id="strip"><div id="band"></div><div id="marker"></div></div><div id="prediction"></div></div>
 <div id="notice" aria-live="polite"></div>
 <div class="drive"><div class="speed"><strong id="km">0</strong> km/h</div>
 <button id="pedal" class="gold">長押しで加速</button>
@@ -33,13 +42,6 @@
 <dialog id="panel" aria-labelledby="heading">
 <div class="check"></div>
 <h2 id="heading"></h2>
-<div id="guide" hidden>
-<p><b>1</b>長押しで加速。指を離すとブレーキがかかります。PCはスペースキーでも運転できます。</p>
-<p><b>2</b>「今、離す！」が出たら指を離そう。車の中央を路面の枠に合わせると乗車・降車。行き過ぎると自動でバックします。</p>
-<p><b>3</b>制限時間は90秒。停車が正確なほど高得点。乗客のリクエストに応えると追加チップ！</p>
-</div>
-<div id="result" hidden><div id="rank"></div><strong id="total"></strong><div id="summary"></div><div id="newbest"></div></div>
-<button class="gold" id="primary"></button><button class="sub" id="share" hidden>結果をシェア</button><button class="plain" id="homeBtn">タイトルへ</button>
-</dialog>
-</main><script src="art.js"></script><script src="game.js"></script>
+<div id="content"></div><div id="buttons"></div></dialog>
+</main><script src="night.js"></script><script src="shift.js"></script>
 </body></html>
