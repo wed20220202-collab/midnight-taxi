@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v16.1 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="カーブや坂道、高架の湾岸線を走る3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v17 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="47都道府県を巡る日本周遊コースを走る3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#090d2e;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:800;user-select:none;-webkit-user-select:none}
 main{position:relative;--edge:clamp(14px,3vw,40px);--top:max(env(safe-area-inset-top),clamp(14px,3.5vh,35px))}
@@ -422,6 +422,29 @@ html,body{padding:0!important;margin:0!important}
 #game.city16 #panel{max-height:min(92dvh,750px)}
 #game.city16 #vers{font-size:13px;min-width:46px;white-space:nowrap}
 #game.city16 #panel:has(#gain16) #buttons{position:sticky;bottom:0;background:#101932;border-radius:16px;padding:5px 0}
+#game.japan17 #ribbon{cursor:pointer;pointer-events:auto;touch-action:manipulation;color:#e4fffc;letter-spacing:.03em;background:linear-gradient(115deg,#114e54ef,#0e233e);border:1px solid #6aedd0;box-shadow:0 3px 8px #020a25aa;padding:8px 16px;border-radius:30px;font-size:clamp(13px,1.9vh,17px);z-index:3}
+#game.japan17 #ribbon:hover{background:#1b6065}
+#game #panel:has(.tour17){width:min(490px,96vw);padding:16px;touch-action:pan-y}
+.tour17{display:flex;align-items:center;text-align:left;background:linear-gradient(125deg,#0b1c34,#132742);border:1px solid #395776;border-radius:14px;overflow:hidden}
+.tour17 svg{width:48%;max-height:178px}
+.tour17 div{display:grid;gap:4px;padding:9px 2px;font-size:clamp(11px,3.1vw,15px);white-space:nowrap}
+.tour17 small{color:#78e2dc;letter-spacing:.12em;font-weight:bold}.tour17 strong{font-size:clamp(21px,6vw,30px)}.tour17 b{color:#ffdb56}.tour17 span{color:#c7d8ef}
+.tabs17,.towns17{display:flex;flex-wrap:wrap;gap:5px;margin:10px auto}
+#game .area17{flex:1 0 21%;white-space:nowrap;min-height:40px;margin:0;padding:0 5px;background:#253655;color:#e3ecff;font-size:14px;border:1px solid #43577c;border-radius:8px}
+#game .tabs17 .area17{background:#0a142b;font-size:12px;min-height:34px}
+#game .area17.lit17{background:#205560;color:#8effee;border-color:#80e7d1}
+#game .towns17 .lit17{color:#1d202e;background:#ffcf34;border-color:#ffed96}
+#game #panel:has(.tour17) *{touch-action:pan-y}
+#game #panel:has(.tour17) .gold{font-size:18px;letter-spacing:.02em;margin-top:7px;height:48px}
+#game #panel:has(.tour17) .muted{font-size:12px;margin:6px 0}
+@media(max-height:550px){#game.japan17 #ribbon{top:71%;padding:4px 13px;font-size:12px}
+#game #panel:has(.tour17){width:min(760px,96vw);padding:9px 14px}
+#panel:has(.tour17) h2,#panel:has(.tour17) .check{display:none}
+.tour17{float:left;width:43%;margin-right:10px;display:block;text-align:center}
+.tour17 svg{height:100px;width:100%}.tour17 div{display:block;padding:4px}.tour17 strong,.tour17 span{display:block}.tour17 small:first-child{display:none}
+#game #panel:has(.tour17) #buttons{clear:both;display:flex;align-items:center;gap:14px}
+#game #panel:has(.tour17) button.plain{margin:8px 0;white-space:nowrap}
+#game #panel:has(.tour17) .gold{height:40px}}
 </style></head><body>
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
 <meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で時間無制限のタクシー営業！">
@@ -461,7 +484,7 @@ html,body{padding:0!important;margin:0!important}
 <canvas id="rear15" width="520" height="126" aria-label="パトカーを確認するバックミラー"></canvas>
 <div class="radar15"><b id="wanted15">追跡中</b><div><div id="gap15"></div></div><span id="range15"></span></div>
 </div><div id="citation14" role="status" hidden>
-<div class="police14"><span>警視庁</span> 交通取締中</div>
+<div class="police14"><span id="policeName17">警視庁</span> 交通取締中</div>
 <strong id="reason14"></strong><div id="loss14"></div><div id="cash14"></div>
 <div id="detain14"></div><div class="track14"><div id="bar14"></div></div>
 </div>
@@ -826,14 +849,33 @@ pen.save();pen.translate(p[0],p[1]);let sx=tilt?max(.12,(dist*cs+z)/p[3]):1;pen.
 }
 function background(){
 sky=document.createElement('canvas');sky.width=w;sky.height=h;let saved=pen;pen=sky.getContext('2d');
-let rand=seed(8103+area),base=horizon+h*.046;
-pen.fillStyle=grad(0,base,...[['#070e29','#1e2453','#6c438e','#fc809e'],['#040e27','#113260','#165984','#e194a2'],['#110b29','#321742','#742967','#ff617f']][area]);pen.fillRect(0,0,w,h);
+let style17=JP?locality17.t:-1,rand=seed(8103+area+(JP?locality17.id*133:0)),base=horizon+h*.046;
+let night17=[null,['#040c23','#112e55','#107891','#ea9a95'],['#070f24','#202f57','#68679d','#edae91'],['#0a1131','#23425a','#357377','#ffa36e'],['#08122e','#094054','#268e93','#9dafda'],['#130f26','#372149','#9a4355','#ffc295'],['#061137','#14476a','#b55b8d','#ffab65'],['#080e27','#2e356a','#be6489','#ff9e79']];
+pen.fillStyle=grad(0,base,...(night17[style17]||[['#070e29','#1e2453','#6c438e','#fc809e'],['#040e27','#113260','#165984','#e194a2'],['#110b29','#321742','#742967','#ff617f']][area]));pen.fillRect(0,0,w,h);
 for(let i=0;i<150;i++)dot(rand()*w,rand()*horizon,max(.6,rand()*h*.0016),'#e5ecff99');
 let mx=w*.82,my=h*.133,mr=min(w*.036,h*.034);
 halo(mx,my,mr*3.6,mr*3.6,'#ffe4b68a');dot(mx,my,mr,'#fff5d0');
+if(JP&&style17!==0){
+ let peak=horizon*.62,peakX=w*.44;
+ for(let r=0;r<3;r++){
+  pen.fillStyle=['#494572','#293d64','#162941'][r];pen.beginPath();pen.moveTo(0,base);
+  for(let i=0;i<=80;i++){
+   let u=i/80,amp=style17===1||style17===6?.18:style17===2?.94:.56;
+   let y=horizon-horizon*(.42-.12*r)*amp*(.7+.2*sin(u*19+r*4)+.11*sin(u*52-r)+rand()*.08);
+   pen.lineTo(u*w,y)
+  }
+  pen.lineTo(w,base);pen.closePath();pen.fill();
+  if(style17===7&&r===0){
+   let sy=horizon*.35;
+   pen.fillStyle='#353762';pen.beginPath();pen.moveTo(peakX-w*.45,horizon);pen.quadraticCurveTo(peakX-w*.16,horizon*.77,peakX-w*.037,sy);pen.lineTo(peakX+w*.036,sy);pen.quadraticCurveTo(peakX+w*.15,horizon*.77,peakX+w*.48,horizon);pen.fill();
+   pen.fillStyle='#f3d4e8';pen.beginPath();pen.moveTo(peakX-w*.038,sy);pen.lineTo(peakX+w*.036,sy);
+   for(let i=6;i>=-6;i--)pen.lineTo(peakX+w*i*.02,sy+horizon*(i%2?.105:.23));pen.fill()
+  }
+ }
+}
 for(let l=0;l<3;l++){
 for(let x=-2;x<w;){
-let bw=(.013+.034*rand())*h,bh=(.045+rand()*.117-l*.012)*h,top=base-bh;
+let bw=(.013+.034*rand())*h,bh=(.045+rand()*.117-l*.012)*h*(JP?[1,.69,.36,.3,.41,.5,.41,.27][style17]:1),top=base-bh;
 pen.fillStyle=['#494274','#282952','#111b3d'][l];pen.fillRect(x,top,bw,bh);pen.fillRect(x+bw*.3,top-bw*.15,bw*.4,bw*.2);
 if(rand()<.38)dot(x+bw*.5,top-bw*.15,max(.7,h*.0013),'#ff5c67');
 for(let y=top+3;y<base;y+=max(3,h*.006)){
@@ -844,7 +886,15 @@ x+=bw+rand()*3
 }
 }
 let cx=w*(w/h<.8?.126:.184),b=horizon+h*.043,R=min(h*.132,w*.1);
-if(area===0){
+if(JP&&style17===5){
+ let x=w*.26,y=horizon-h*.04;
+ for(let i=0;i<5;i++){
+  let r=h*(.074-i*.008);pen.fillStyle='#332139';pen.fillRect(x-r*.53,y-h*.024,r*1.06,h*.035);
+  pen.fillStyle='#ffc482';pen.fillRect(x-r*.42,y-h*.009,r*.84,h*.006);
+  pen.beginPath();pen.moveTo(x-r,y-h*.024);pen.lineTo(x+r,y-h*.024);pen.lineTo(x+r*.3,y-h*.054);pen.lineTo(x-r*.3,y-h*.054);pen.fillStyle='#1e203e';pen.fill();y-=h*.039
+ }
+ stroke(x,y,x,y-h*.06,1.8,'#f3b670')
+}else if(JP?locality17.id===12:area===0){
 let ht=min(h*.245,w*.36),top=b-ht,arm=t=>.002*h+ht*.137*Math.pow(t,3.1);
 halo(cx,top+ht*.63,ht*.35,ht*.62,'#ff591455');
 stroke(cx,top,cx,top+ht*.46,max(1.4,ht*.013),'#ffc891');
@@ -863,7 +913,7 @@ pen.fillStyle='#ff6724';pen.fillRect(cx-rw,y,rw*2,.037*ht);
 pen.fillStyle='#fff8ba';pen.fillRect(cx-rw,y+1,rw*2,.014*ht)
 }
 dot(cx,top,1.8,'#ff4747')
-}else if(area===1){
+}else if(JP?style17===1:area===1){
 for(let i=0;i<32;i++){let a=TAU*i/32,x=cx+R*cos(a),y=b-R+R*sin(a);
 stroke(cx,b-R,x,y,1,'#74e7ff');stroke(x,y,cx+R*cos(a+TAU/32),b-R+R*sin(a+TAU/32),2,'#76ffe1');dot(x,y,R*.042,i%2?'#ffcc74':'#ff58b9')}
 }
@@ -997,10 +1047,14 @@ let ex=n.x+dist*(sn*C-cs*S),ez=n.z+dist*(-cs*C-sn*S);
 let warped=V===16,origin=warped?world16(n.x,n.z):null,ground=warped?terrain16(n.x,n.z)+(n.deck?ramp16(n.z):0):0;
 let pitch=warped?slope16(n)*.82:0;
 let inCab=warped&&!home&&seat&&!n.mirror;
+const curveCache=JP?new Map():null;
 function P(x,y,z){
  let u=x-n.x,v=z-n.z;
  if(warped){
-  let p=world16(x,z);u=p[0]-origin[0];v=p[1]-origin[1];
+  if(JP){
+   let bend=curveCache.get(z);if(bend===undefined){bend=bend16(z);curveCache.set(z,bend)}
+   u=x+bend-origin[0];v=z+sweep16(x)-origin[1]
+  }else{let p=world16(x,z);u=p[0]-origin[0];v=p[1]-origin[1]}
   y+=terrain16(x,z)-ground-pitch*(u*S+v*C)
  }
  return [u*C-v*S-(inCab?.34:0),y,u*S+v*C]
@@ -1023,12 +1077,20 @@ function queue(x,z,r,cb){
 function hash(a,b){return Math.abs((Math.imul(a+79,173249)^Math.imul(b+61,70127))|0)}
 function shop(x,z,rx,rz,idx){if(V>=13&&!home&&abs(x-ex)<rx+3&&abs(z-ez)<rz+3)return;
 let height=(5+(idx%8)*2.4)*(area===2?1.45:1);
-let hue=glows[idx%5],left=x-rx,right=x+rx,bottom=z-rz,top=z+rz;
+if(JP)height*= [1,.73,.42,.34,.56,.42,.47,.38][locality17.t];if(JP)height=Math.max(4.4,height);
+let hue=JP&&locality17.t===5?'#ffa665':glows[idx%5],left=x-rx,right=x+rx,bottom=z-rz,top=z+rz;
 let depth16=pointAt(x,0,z)[3],near=depth16<(n.mirror?24:54);
 let wallTone=['#1d2144','#272343','#172840','#202d58'][idx%4];
 function front(x1,z1,x2,z2,tint){
  let dx=x2-x1,dz=z2-z1;
  function rect(col,u,v,b,T){panel3(col,x1+dx*u,z1+dz*u,x1+dx*v,z1+dz*v,b,T)}
+ if(JP&&locality17.t===5){
+  rect('#462733',0,1,0,height);rect('#20223a',0,1,height-.55,height);
+  for(let y=1;y<height-1;y+=2.7)for(let k=1;k<15;k++)rect(k%4?'#e69957':'#342936',k/16,(k+.72)/16,y,y+1.2);
+  rect('#191b34',0,1,2.75,3.28);rect('#c74531',.33,.67,2.1,2.7);
+  for(let k of [.12,.87]){let p=pointAt(x1+dx*k,2.4,z1+dz*k);if(p[3]>2){halo(p[0],p[1],p[2],p[2],'#ff622467');dot(p[0],p[1],p[2]*.26,'#ff9358')}}
+  return
+ }
  rect(tint,0,1,0,height);rect('#4a5075',0,1,height-.26,height);
  if(warped&&depth16>(n.mirror?38:87)){
   for(let y=3;y<height-1;y+=4)rect(y===3?hue:'#535e89',.08,.92,y,y+.62);
@@ -1092,7 +1154,20 @@ halo(a[0]-.39*k,a[1],k*.73,k*.73,'#14ffa556')
 }
 function tree(x,z){
  let a=pointAt(x,2.4,z);if(a[3]<(V>=13?4.4:2))return;
+ if(JP&&locality17.t===6){
+  line3('#5b4254',.3,P(x,0,z),P(x+.25,5.8,z));
+  for(let i=0;i<8;i++){
+   let c=cos(i*.785),s=sin(i*.785);
+   shape(i%2?'#22766b':'#175947',[P(x+.25,5.8,z),P(x+c*1.3-s*.51,6.5,z+s*1.3+c*.51),P(x+c*3,5.17,z+s*3),P(x+c*1.3+s*.51,6.2,z+s*1.3-c*.51)])
+  }return
+ }
  line3('#311d30',.27,P(x,0,z),P(x,2.95,z));
+ if(JP&&[4,2].includes(locality17.t)){
+  for(let i=0;i<3;i++){
+   let y=1.4+i,r=1.7-i*.3;
+   shape(['#133342','#18555e',locality17.t===4?'#b3d7ed':'#296d67'][i],[P(x-r*C,y,z+r*S),P(x,y+2.95,z),P(x+r*C,y,z-r*S)])
+  }return
+ }
  for(let j=0;j<4;j++)dot(a[0]+sin(j*2)*.48*a[2],a[1]-(j*.31)*a[2],1.14*a[2],['#0a2635','#0e3541','#17505b','#255d69'][j])
 }
 function lights(x,z){
@@ -1106,11 +1181,33 @@ for(let i=bx-2;i<=bx+2;i++)for(let j=bz-2;j<=bz+2;j++){
  if(mid[3]<-47||mid[3]>190)continue;
  if(mid[3]>47&&abs(mid[0]-w*.5)>w*.5+mid[2]*47*(1+w/(2*f)))continue;
  let id=hash(i,j),park=area===1?id%3!==0:area===0?id%4===1:id%11===1;
+ let style17=JP?place17(z+32).t:-1;
+ if(JP){
+  park=id%10<[1,6,7,8,6,2,7,7][style17];
+  if(mod(j,3)===2){
+   for(let off of [10,42]){
+    let X=x+off,Z=z+5.14;
+    queue(X,Z,5,()=>{
+     line3('#444460',.19,P(X,0,Z),P(X,8.34,Z));line3('#21293c',.1,P(X,7.84,Z-1),P(X,7.84,Z+1));
+     for(let u of [-.8,.8])line3('#14192b',.032,P(X,7.9,Z+u),P(X+16,7.1,Z+u),P(X+32,7.9,Z+u))
+    })
+   }
+  }
+ }
  tile('#6e7596',x+6,z+6,x+58,z+58,.04);
  tile('#373a59',x+6.28,z+6.28,x+57.72,z+57.72,.1);
  if(park){
-  tile(area===1?'#10365a':'#132e39',x+8,z+8,x+56,z+56,.12);
+  let water=style17===1||style17===6;
+  tile(water?'#105178':style17===4?'#b6d1e9':style17===3?'#1c4441':area===1&&!JP?'#10365a':'#132e39',x+8,z+8,x+56,z+56,.12);
+  if(water||style17===3){
+   for(let k=0;k<10;k++){
+    let Z=z+10+k*4.5;
+    tile(water?k%3?'#38749a':'#8e9db2':'#526747',x+(water?10+mod(k*7,20):9),Z,x+(water?38+mod(k*3,15):55),Z+(water?.23:.9),.14)
+   }
+   if(water)for(let u of [8,56])line3('#abc6cc',.115,P(x+u,1,z+8),P(x+u,1,z+56))
+  }
   for(let k=0;k<6;k++){
+   if(JP&&((water||style17===3)&&k%3||k%2&&style17===6))continue;
    let d=10+8*k;
    queue(x+8,z+d,2,()=>tree(x+8,z+d));queue(x+56,z+d,2,()=>tree(x+56,z+d));
    queue(x+d,z+8,2,()=>tree(x+d,z+8));queue(x+d,z+56,2,()=>tree(x+d,z+56))
@@ -1142,7 +1239,10 @@ function avenues16(){
    line3('#59647b',.135,A(post,base),A(post,H+.22),A(off,H+.22));
    line3('#aab7d0',.035,A(post+.045,base),A(post+.045,H+.22));
    pen.save();pen.translate(u,v);pen.scale(k,k);pen.textAlign='center';pen.textBaseline='middle';
-   if(board){
+   if(mode==='route'){
+    pen.beginPath();pen.moveTo(-.72,-.54);pen.quadraticCurveTo(0,-.76,.72,-.54);pen.quadraticCurveTo(.68,.26,0,.83);pen.quadraticCurveTo(-.68,.26,-.72,-.54);pen.fillStyle='#1456a3';pen.fill();pen.strokeStyle='white';pen.lineWidth=.05;pen.stroke();
+    pen.fillStyle='white';pen.font='bold .2px sans-serif';pen.fillText('国 道',0,-.39);pen.font='bold .63px Arial';pen.fillText(title,0,.045,1.1);pen.font='.14px Arial';pen.fillText('ROUTE',0,.42)
+   }else if(board){
     pen.fillStyle='#101c31';pen.fillRect(-3.13,-1.06,6.26,2.22);
     pen.fillStyle='#e6f6f7';pen.fillRect(-3.04,-1.02,6.08,2.04);
     pen.fillStyle=mode==='green'?'#007355':'#164c99';pen.fillRect(-2.97,-.95,5.94,1.9);
@@ -1171,7 +1271,7 @@ function avenues16(){
    }
   }
   for(let h=0;h<2;h++){
-   let bridge=!h&&express16(i,j),closed=!open16(i,j,h);
+   let bridge=!h&&express16(i,j),closed=!open16(i,j,h),sideStreet=h&&side17(j),place=JP?place17(z+32):null;
    let at=(s,u,y=0)=>h?P(x+s,y,z-u):P(x+u,y+(bridge?ramp16(z+s):0),z+s);
    let mid=pt(...at(32,0));
    if(mid[3]<-48||mid[3]>190||mid[3]>52&&abs(mid[0]-w*.5)>w*.5+mid[2]*50*(1+w/(2*f)))continue;
@@ -1197,7 +1297,24 @@ function avenues16(){
    for(let dir of [1,-1]){
     let p=dir>0?1:0,I=i+h*p,J=j+(1-h)*p;
     let s=dir>0?37:27;
-    if(bridge){
+    if(JP){
+     let next=place17(z+32+dir*768),label=place.stops[dir>0?4:0];
+     if(bridge){
+      let left=dir>0?7-row:row,dist=left*64+(dir>0?64-s:s);
+      if(left===0)offset(s,dir,'green','↖ 出口　'+place.city,'EXIT    /    '+label+'方面');
+      else if([7,4,1].includes(left))offset(s,dir,'green','↑ '+place.city+'　'+label,'周遊線　｜　出口まで '+dist+' m');
+      else if(left===6||left===2)offset(s,dir,'limit','80');
+      else if(place.t===2||place.t===7)offset(s,dir,'curve')
+     }else if(!over16(I,J)&&!edge16(I,J,h?(dir>0?1:3):(dir>0?0:2)))offset(s,dir,'tee');
+     else if(!h&&mod(i,5)===0&&(dir>0?row===11:row===8)){
+      offset(s,dir,'green','↑ '+place.city+'　周遊線','← 一般道　　入口　　一般道 →');offset(dir>0?17:47,dir,'route',String(place.r))
+     }else if(!h&&(dir>0?row===9:row===10)){
+      offset(s,dir,'blue','↑ '+next.pref,'日本一周　／　次のエリア')
+     }else if(sideStreet)offset(s,dir,'limit','30');
+     else if(!h&&mod(j,2)===0)offset(s,dir,'route',String(place.r));
+     else if(!over16(I,J)&&mod(i+j+h,3)===0)offset(s,dir,'blue','↑ '+stop17(x+32*h+dir*h*64,z+(1-h)*(32+dir*64)),'← '+place.stops[1]+'　　'+place.stops[3]+' →');
+     else if(mod(i+j+h,3)===1)offset(s,dir,'limit','50');
+    }else if(bridge){
      let left=dir>0?7-row:row;
      if(left===0)offset(s,dir,'green','↑  出口　市街地','EXIT    /    CITY CENTER');
      else if(left===7||left===4)offset(s,dir,'green','K1　湾岸線 ↑','BAY ROUTE   /   '+(left*64+(dir>0?64-s:s))+' m');
@@ -1218,11 +1335,23 @@ function avenues16(){
       for(let d of [-1,1])fence('#192036',a,b,d*6.1,-1.15,0);
       band('#111528',a,b,-6.1,6.1,-1.12)
      }
-     band(bridge?'#303b55':'#373c58',a,b+.025,-6.1,6.1);
+     band(bridge?'#303b55':sideStreet?'#303648':'#373c58',a,b+.025,-6.1,6.1);
+     if(sideStreet){
+      for(let d of [-1,1]){
+       band('#596481',a,b+.03,d*3.32,d*6.1);
+       band('#c6cfdb',a,b,d*3.22,d*3.34);
+       band('#e7e9f0',a,b,d*2.91,d*3.04);
+       if(k%2===0)band('#dcdde3',a,b,-.05,.05)
+      }
+      return
+     }
      for(let d of [-1,1]){
       band('#e3e8f6',a,b,d*5.58,d*5.7);
       if(k%2===0)band('#bfc8de',a,b,d*2.78,d*2.93);
-      if((a>=9||begin===0)&&(b<=55||finish===64))band(bridge?'#ffdb72':'#f9b84e',a,b,d*.045,d*.146);
+      if(JP&&bridge&&row*64+m>=9&&row*64+m<503){
+       band('#636e8b',a,b,d*.02,d*.19,.22);fence('#424d67',a,b,d*.19,0,.22);
+       band('#fff7d8',a,b,d*.23,d*.31)
+      }else if((a>=9||begin===0)&&(b<=55||finish===64))band(bridge?'#ffdb72':'#f9b84e',a,b,d*.045,d*.146);
       if(bridge){
        let u=5.99*d;
        fence('#626e87',a,b,u,0,.85);
@@ -1242,6 +1371,17 @@ function avenues16(){
     else if(bridge)strips.push([pt(...at(m,0))[3],strip]);
     else strip()
    }
+   if(JP&&bridge&&[1,6].includes(place.t)&&[2,5].includes(row)){
+    let Z=z+32;
+    queue(x,Z,14,()=>{
+     let y=ramp16(Z);
+     line3('#b3cadb',.65,P(x-6.4,y,Z),P(x-6.4,y+16,Z),P(x+6.4,y+16,Z),P(x+6.4,y,Z));
+     for(let d of [-1,1]){
+      for(let offset of [-28,-19,-10,10,19,28])line3('#98bad1',.09,P(x+d*6.35,y+15.8,Z),P(x+d*6.35,y+.9,Z+offset));
+      flare(...P(x+d*6.4,y+16,Z),1.95,'#ff493bad')
+     }
+    })
+   }
    if(bridge&&!n.deck&&row>0&&row<7){
     let Z=z+32;
     queue(x,Z,4,()=>{panel3('#242d46',x-1.45,Z,x+1.45,Z,0,ramp16(Z)-1);panel3('#45506a',x-4,Z,x+4,Z,ramp16(Z)-2.2,ramp16(Z)-1)})
@@ -1249,8 +1389,24 @@ function avenues16(){
    for(let s of [-1,1]){
     if((s===1?begin===0:finish===64))continue;
     let a=s===1?0:64;
-    for(let l=-5;l<=5;l++)band('#d2d8e7',a+s*6.3,a+s*8.46,l-.29,l+.29);
-    band('#e0dfec',a+s*9.1,a+s*9.32,-5.5,5.5)
+    let width=sideStreet?2:5;
+    for(let l=-width;l<=width;l++)band('#d2d8e7',a+s*6.3,a+s*8.46,l-.29,l+.29);
+    if(JP){
+     let edge=sideStreet?3:5.56;
+     band('#f3f5ff',a+s*9.08,a+s*9.38,0,s*edge);
+     // Straight or turning arrows in the approaching left-hand lanes.
+     let endI=i+(s<0?h:0),endJ=j+(s<0?1-h:0);
+     let dir=h?(s>0?3:1):(s>0?2:0),straight=edge16(endI,endJ,dir);
+     for(let lane of sideStreet?[1.55]:[1.42,4.22]){
+      let arrow=(l,m)=>at(a+s*(15-m),s*(lane+l),.037);
+      if(straight)shape('#e3e9f4',[[0,2.1],[-.48,.26],[-.12,.6],[-.12,-1.6],[.12,-1.6],[.12,.6],[.48,.26]].map(q=>arrow(...q)));
+      else{
+       let d=lane>2?1:-1;
+       line3('#e3e9f4',.18,arrow(0,-1.65),arrow(0,.6),arrow(.7*d,.6));
+       shape('#e3e9f4',[arrow(d,.6),arrow(.48*d,1.35),arrow(.48*d,-.15)])
+      }
+     }
+    }else band('#e0dfec',a+s*9.1,a+s*9.32,-5.5,5.5)
    }
   }
  }
@@ -1298,19 +1454,19 @@ if(!home&&V>=13){
  function marker13(tar){
   let [x,z,horizontal,level]=tar,primary=tar===n.target;
   let col=inside13(n,tar)?'#51ffcf':primary?'#ffdb41':'#ffb749';
-  let lo=g.tol;
+  let lo=g.tol,edge=curb17(horizontal,z),wide=JP?edge-.89:4.95;
   let project=(u,y,v)=>horizontal?P(x+v,y,z+u):P(x+u,y,z+v);
   function mark(color,u,v,U,V){
    face(color,project(u,.04,v),project(U,.04,v),project(U,.04,V),project(u,.04,V))
   }
-  mark(col+(primary?'36':'19'),-4.95,-lo,4.95,lo);
+  mark(col+(primary?'36':'19'),-wide,-lo,wide,lo);
   for(let d of [-1,1]){
-   mark(col,4.81*d,-lo,4.96*d,lo);
-   for(let m=-5;m<5;m++)mark(col,m,d*lo,m+.72,d*(lo-.21))
+   mark(col,(wide-.14)*d,-lo,wide*d,lo);
+   for(let m=-Math.round(wide);m<Math.round(wide);m++)mark(col,m,d*lo,m+.72,d*(lo-.21))
   }
   let side=horizontal?1:-1;
-  let [X,Y,Z]=project(side*(V>=15?5.84:5.36),0,0);
-  queue(horizontal?x:x+side*(V>=15?5.84:5.36),horizontal?z+side*(V>=15?5.84:5.36):z,2,()=>{
+  let [X,Y,Z]=project(side*edge,0,0);
+  queue(horizontal?x:x+side*edge,horizontal?z+side*edge:z,2,()=>{
    let p=pt(X,Y+2.35+.1*sin(t*4),Z);if(p[3]<1.9||p[3]>97)return;
    let k=min(100,p[2]);
    if(!g.riding){
@@ -1342,7 +1498,7 @@ if(!home&&V>=13){
     if(p[3]<3||p[3]>90)continue;
     let onRamp=warped&&dx===0&&deck16(x,z);
     if(warped&&!n.deck&&onRamp&&ramp16(z)>2.6&&Math.abs(n.z-z)<8)continue;
-    let lift=.075+(onRamp?ramp16(z):0);
+    let lift=.075+(onRamp?ramp16(z):0);if(JP&&onRamp)x-=1.45*dz;
     let wing=d=>P(x-dx*.79+dz*d,lift,z-dz*.79-dx*d);
     line3('#ffdc55ce',.14,wing(-.72),P(x,lift,z),wing(.72))
    }
@@ -1431,7 +1587,7 @@ function trafficMesh14(a){
  if(police){
   cap('#0f1934',-.6,.6,-.29,.11,roof+.05);
   for(let d of [-1,1]){
-   let q=pt(...Q(d*.32,roof+.18,-.13)),on=sin(n.clock*9)*d>0,k=q[2];
+   let q=pt(...Q(d*.32,roof+.18,-.13)),on=!a.patrol&&sin(n.clock*9)*d>0,k=q[2];
    pen.fillStyle=on?'#ff2441':'#a80e2a';pen.fillRect(q[0]-.26*k,q[1]-.1*k,.52*k,.2*k);
    if(on){halo(q[0],q[1],k*1.6,k*1.12,'#ff0825dc');dot(q[0],q[1],k*.087,'#fff6c5')}
   }
@@ -1697,8 +1853,9 @@ function mirror15(t,g){
 let dimKey='',still=false,simT=0;
 function render(t,g){
 let home=g.mode==='home',elapsed=t-prev;
+if(JP&&home&&!drag&&elapsed>=0&&elapsed<.065&&wasHome)return;
 if(V===16&&panel.open&&elapsed<.18&&wasHome===home&&canvas.width===w&&canvas.height===h)return;
-if(t>=0&&elapsed<(V>=13&&!home?.014:.026)&&wasHome===home)return;
+if(t>=0&&elapsed<(JP&&!home?.021:V>=13&&!home?.014:.026)&&wasHome===home)return;
 if(elapsed>0&&elapsed<.3&&g.mode==='play')simT+=elapsed;
 if(g.mode==='ready')simT=0;
 prev=t;let wasTitle=wasHome;wasHome=home;
@@ -1712,7 +1869,7 @@ let scale=home?min(height*.133,width*.176):min(height*(high?.078:.093),width*.14
 if(V>=14&&!home&&g.city.ticket)scale*=.79;
 camera(width,height,theta,home?8.7:(high?12.2:10.75)+abs(g.v)*.042,scale,home?(portrait?.326:.284):V>=13?(high?.155:.259):high?.215:.301,home?(portrait?.507:.49):V>=13?.512:.545);
 if(!home&&seat){theta=0;camera(width,height,0,1,min(width*.86,height*.79),portrait?.416:.427,.5);eye=1.34;dist=.25}
-let key=[w,h,area,horizon].join('_');if(key!==sceneKey){sceneKey=key;background()}
+let key=[w,h,area,horizon,JP?locality17.id:0].join('_');if(key!==sceneKey){sceneKey=key;background()}
 if(V>=12)district(t,g,home);else{
 street(t,g,home);
 if(!home){otherCars(simT,g);stopZone(t,g)}
@@ -1728,8 +1885,9 @@ world3={render,preview}
 
 'use strict';
 const query=new URLSearchParams(embedded16?'?v=16':location.search);
+const JP=!embedded16&&(!query.get('v')||query.get('v')==='17');
 const V=/^([2-9]|1[0123456])$/.test(query.get('v'))?+query.get('v'):16;
-const archive=['','初代・90秒の深夜営業','停車位置の予測メーター','連続停車コンボ','雨と雪の運転','車庫と車種選択','エリア別の営業ルート','乗客AIとVIP送迎','運転実績と限定カラー','日替わりチャレンジ','対戦リンクと売上レース','3Dナイトドライブ','交差点とルート選択','フリーハンドルと自由走行','交通・取締りと車両強化','追跡と自由営業','湾岸線・6速MTとスマホ操作'];
+const archive=['','初代・90秒の深夜営業','停車位置の予測メーター','連続停車コンボ','雨と雪の運転','車庫と車種選択','エリア別の営業ルート','乗客AIとVIP送迎','運転実績と限定カラー','日替わりチャレンジ','対戦リンクと売上レース','3Dナイトドライブ','交差点とルート選択','フリーハンドルと自由走行','交通・取締りと車両強化','追跡と自由営業','湾岸線・6速MTとスマホ操作','日本一周・47都道府県'];
 const cars=[
  ['シティセダン','バランス型',6,9,21],
  ['スプリンター','加速重視',7.7,8.4,23],
@@ -1747,6 +1905,97 @@ function career16(){
  stats.log=Array.isArray(data?.log)?data.log.filter(Number.isSafeInteger).slice(0,4):[];
  return stats
 }
+// The tour is a compressed itinerary. Coordinates locate the city pins, not individual lanes.
+const regions17=['北海道・東北','関東','中部','近畿','中国','四国','九州・沖縄'];
+const terrainNames17=['都心','海岸','山あい','田園','雪国','古都','南国','富士山麓'];
+const places17=`北海道 札幌 43.06 141.35 0 5 4 小樽 手稲 大通 すすきの 札幌駅
+青森県 青森 40.82 140.74 0 4 4 浅虫 青森港 新町 筒井 野辺地
+秋田県 秋田 39.72 140.1 0 7 3 能代 土崎 秋田駅 茨島 由利本荘
+岩手県 盛岡 39.7 141.15 0 4 2 滝沢 上田 盛岡駅 仙北 花巻
+宮城県 仙台 38.27 140.87 0 4 0 泉中央 一番町 仙台駅 長町 名取
+山形県 山形 38.25 140.34 0 13 4 天童 山形駅 七日町 蔵王 上山
+福島県 福島 37.75 140.47 0 4 2 伊達 福島駅 杉妻 二本松 郡山
+茨城県 水戸 36.37 140.47 1 6 3 日立 勝田 水戸駅 千波 土浦
+栃木県 宇都宮 36.56 139.88 1 4 3 矢板 岡本 宇都宮駅 雀宮 小山
+群馬県 高崎 36.32 139.01 1 17 2 渋川 前橋 高崎駅 倉賀野 新町
+埼玉県 さいたま 35.86 139.65 1 17 0 上尾 大宮 さいたま新都心 浦和 戸田
+千葉県 千葉 35.61 140.12 1 14 1 千葉港 稲毛 幕張 船橋 市川
+東京都 東京 35.68 139.77 1 1 0 日本橋 銀座 霞が関 五反田 馬込
+神奈川県 横浜 35.45 139.64 1 1 1 川崎 鶴見 横浜駅 戸塚 藤沢
+山梨県 甲府 35.66 138.57 2 20 7 大月 勝沼 石和 甲府駅 韮崎
+長野県 松本 36.23 137.97 2 19 2 長野 安曇野 松本城 松本駅 塩尻
+新潟県 新潟 37.92 139.04 2 8 3 万代 新潟駅 白根 三条 長岡
+富山県 富山 36.7 137.21 2 8 2 魚津 滑川 富山駅 射水 高岡
+石川県 金沢 36.56 136.66 2 8 5 津幡 金沢駅 兼六園 野々市 小松
+福井県 福井 36.06 136.22 2 8 3 坂井 福井駅 足羽 鯖江 敦賀
+岐阜県 岐阜 35.42 136.76 2 21 2 瑞浪 可児 岐阜駅 大垣 関ケ原
+愛知県 名古屋 35.18 136.91 2 1 0 岡崎 知立 熱田 金山 中川
+静岡県 静岡 34.98 138.38 2 1 7 富士 清水 静岡駅 藤枝 浜松
+三重県 四日市 34.97 136.62 3 23 1 桑名 四日市港 鈴鹿 津 伊勢
+滋賀県 大津 35.02 135.86 3 1 1 甲賀 栗東 草津 瀬田 大津駅
+京都府 京都 35.01 135.77 3 1 5 山科 東山 五条 京都駅 伏見
+奈良県 奈良 34.68 135.83 3 24 5 木津 奈良公園 奈良駅 郡山 橿原
+和歌山県 和歌山 34.23 135.17 3 26 1 岬 孝子 紀ノ川 和歌山城 和歌山港
+大阪府 大阪 34.69 135.5 3 2 0 梅田 北新地 福島 野田 淀川
+兵庫県 神戸 34.69 135.19 3 2 1 西宮 芦屋 三宮 神戸港 明石
+鳥取県 鳥取 35.5 134.24 4 9 1 岩美 鳥取砂丘 鳥取駅 倉吉 米子
+島根県 松江 35.47 133.05 4 9 5 安来 松江駅 宍道湖 出雲 大田
+山口県 下関 33.95 130.94 4 2 1 周南 防府 山陽小野田 長府 下関駅
+広島県 広島 34.39 132.46 4 2 0 西条 広島駅 紙屋町 平和公園 廿日市
+岡山県 岡山 34.66 133.93 4 2 3 備前 東岡山 岡山駅 倉敷 笠岡
+香川県 高松 34.34 134.05 5 11 1 さぬき 屋島 高松港 栗林 坂出
+徳島県 徳島 34.07 134.55 5 11 3 眉山 徳島駅 吉野川 松茂 鳴門
+高知県 高知 33.56 133.53 5 55 1 高知駅 はりまや橋 南国 香南 安芸
+愛媛県 松山 33.84 132.77 5 11 5 西条 東温 道後温泉 大街道 松山駅
+大分県 大分 33.24 131.61 6 10 1 日出 別府 大分駅 戸次 豊後大野
+福岡県 福岡 33.59 130.4 6 3 0 宗像 香椎 博多駅 天神 太宰府
+佐賀県 佐賀 33.26 130.3 6 34 3 鳥栖 神埼 佐賀駅 小城 武雄
+長崎県 長崎 32.75 129.88 6 34 2 大村 諫早 長崎駅 出島 長崎港
+熊本県 熊本 32.8 130.71 6 3 5 山鹿 植木 熊本城 水前寺 宇土
+宮崎県 宮崎 31.91 131.42 6 10 6 延岡 日向 宮崎駅 大淀 都城
+鹿児島県 鹿児島 31.59 130.56 6 3 2 出水 薩摩川内 伊集院 天文館 鹿児島港
+沖縄県 那覇 26.21 127.68 6 58 6 名護 恩納 北谷 浦添 那覇港`.split('\n').map((row,id)=>{
+ const [pref,city,lat,lon,group,r,t,...stops]=row.split(' ');
+ return {id,pref,city,lat:+lat,lon:+lon,group:+group,r:+r,t:+t,stops}
+});
+let origin17=read('origin17',12);
+if(!Number.isInteger(origin17)||!places17[origin17])origin17=12;
+let base17=origin17,locality17=places17[origin17];
+const stamps17=new Set(Array.isArray(read('stamps17',null))?read('stamps17',[]).filter(i=>Number.isInteger(i)&&places17[i]):[]);
+function stage17(z){return Math.floor((z+128)/768)}
+function place17(z){return places17[mod(base17+stage17(z),47)]}
+function stop17(x,z){
+ const p=place17(z),i=Math.floor(mod(z+128,768)*5/768);
+ return p.stops[mod(i+Math.round(x/128),5)]
+}
+function district17(n,dt){
+ const p=place17(n.z);
+ if(locality17!==p){
+  locality17=p;n.zoneDist=0;
+  n.tourEnd=n.clock+3.7;n.lastMap=null
+ }
+ if(!stamps17.has(p.id)){
+  n.zoneDist=(n.zoneDist||0)+Math.abs(g.v)*dt;
+  if(n.zoneDist>=80){stamps17.add(p.id);save('stamps17',[...stamps17]);n.stampEnd=n.clock+2.7}
+ }
+}
+function mapPanel17(id=origin17,from=false){
+ const p=places17[id];
+ dialog('全国マップ');
+ let card=document.createElement('section');card.className='tour17';
+ const xy=q=>q.group===6&&q.id===46?[23,71]:[14+(q.lon-129)*9.3,138-(q.lat-31)*10.2];
+ const [cx,cy]=xy(p);
+ card.innerHTML='<svg viewBox="0 0 175 150" aria-label="全国の出発地点" role="img"><defs><pattern id="net17" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#334563" stroke-width=".6"/></pattern></defs><rect width="175" height="150" fill="url(#net17)"/><g fill="#255468" stroke="#60a9b6" stroke-width=".9" stroke-linejoin="round"><path d="M119 32L116 25 122 19 128 20 132 7 139 0 149 12 166 16 157 20 151 28 141 23 130 26 124 23 123 30Z M113 34L118 29 123 33 128 46 123 55 118 61 122 67 119 78 111 82 112 87 105 85 103 92 98 87 92 94 85 95 84 91 78 95 74 104 67 106 64 99 69 95 64 93 55 98 45 99 33 109 25 108 36 97 46 94 51 90 62 89 69 84 76 87 82 77 87 76 85 82 93 81 98 71 107 63 115 55 111 49Z M37 108L46 101 54 100 59 106 51 109 46 116 42 111 35 115Z M13 112L21 106 29 110 26 116 31 119 25 126 25 135 21 138 18 132 16 137 13 131 18 120 10 123 8 115Z" transform="translate(0 -1)"/><path d="M16 77L24 69 33 65 26 72Z"/></g><g stroke="#83abbb" stroke-dasharray="2 2" fill="none"><path d="M3 84H34L43 74V50"/></g>'+places17.map(q=>{const [x,y]=xy(q);return '<circle cx="'+x+'" cy="'+y+'" r="1.8" fill="'+(stamps17.has(q.id)?'#ffd650':q.group===p.group?'#6affdd':'#8aadc7')+'"/>'}).join('')+'<circle cx="'+cx+'" cy="'+cy+'" r="6" stroke="#ffdb52" fill="#ffdb5244"/><circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#ffda50"/></svg><div><small>JAPAN TOUR　'+(id+1).toString().padStart(2,'0')+'</small><strong>'+p.pref+'</strong><b>国道'+p.r+'号沿線</b><span>'+terrainNames17[p.t]+'　／　'+p.city+'</span><span>'+p.stops[0]+' → '+p.stops[4]+'</span><small>走破 '+stamps17.size+' / 47</small></div>';
+ $('content').append(card);
+ const tabs=document.createElement('div');tabs.className='tabs17';$('content').append(tabs);
+ regions17.forEach((s,k)=>button(s,()=>mapPanel17(places17.find(q=>q.group===k).id,from),'area17'+(p.group===k?' lit17':''),tabs));
+ const cities=document.createElement('div');cities.className='towns17';$('content').append(cities);
+ for(let q of places17)if(q.group===p.group)button((stamps17.has(q.id)?'✓ ':'')+q.pref,()=>mapPanel17(q.id,from),'area17'+(q===p?' lit17':''),cities);
+ msg('各県を80m走ると記録。距離や道の形をアレンジし、離島もつないだ周遊コースです。');
+ button(p.city+' を出発地に設定',()=>{origin17=id;save('origin17',id);mode='normal';configure();closePanel()},'gold');
+ button('戻る',from?setup:closePanel,'plain')
+}
+
 const book=career16();
 const medals=[['初乗務','1組を送迎',()=>book.rides>=1],['職人技','ぴったり停車を累計10回',()=>book.perfect>=10],['連続の達人','5連続コンボを達成',()=>book.combo>=5],['雨にも負けず','雨か雪で1組を送迎',()=>book.weather>0],['お得意様','VIPの希望を1回達成',()=>book.vips>0],['一流の運転手','累計売上3万円',()=>book.total>=30000]];
 function unlocked(i){return i<3||V>=8&&medals.filter(m=>m[2]()).length>=(i===3?2:5)}
@@ -1792,8 +2041,9 @@ code=day();let r=seed(code);r();a=Math.floor(r()*3);w=Math.floor(r()*3);m=Math.f
 }else if(mode==='race'){({s:code,a,w,m}=rival)}
 else code=1+Math.floor(Math.random()*4294967294);
 vehicle=V>=5?m:0;weather=V>=4?w:0;area=V>=6?a:0;
+if(JP){base17=mode==='daily'?code%47:origin17;locality17=places17[base17];area=locality17.id===12?0:[1,6].includes(locality17.t)?1:2}
 skin=V>=5&&unlocked(config.color)?config.color:0;
-route=V>=6?routes[area]:routes.flat();random=seed(code);
+route=JP?locality17.stops:V>=6?routes[area]:routes.flat();random=seed(code);
 accel=cars[vehicle][2];brake=cars[vehicle][3]*[1,.81,.68][weather];vmax=cars[vehicle][4];if(V>=14)tune14();
 key='v'+V+'_'+(mode==='daily'?code:mode==='race'?'race_'+[code,area,weather,vehicle].join('_'):'normal');
 let rec=read(key,{fare:0,list:[]});best=rec.fare;ghost=mode==='race'?rival.list:mode==='daily'?rec.list:null;
@@ -1801,7 +2051,10 @@ model=mode==='normal'&&V>=7?read('ai'+V,null):null;
 if(!Array.isArray(model)||model.length!==6||!model.every(row=>Array.isArray(row)&&row.length===2&&row.every(x=>Number.isFinite(x)&&x>0)))model=null;
 model??=[[2,2],[3,2],[2,2],[3,2],[2,2],[3,2]];
 resize();put('record',money(best));
-put('ribbon',mode==='race'?'対戦目標　'+money(rival.sum):mode==='daily'?'本日の挑戦　'+regions[area]+'・'+skies[weather]:[V===16?'湾岸線　/　'+gearbox16[config.box||0]+'　/　時間無制限':V>=15?'時間無制限':V>=14?'交通取締り':V>=13?'マニュアル操作':V===12?'交差点モード':'',V>=6?regions[area]:'',V>=4?skies[weather]:'',V>=5&&V<12?cars[vehicle][0]:''].filter(Boolean).join('　/　'));
+if(JP){
+ put('ribbon','全国マップ　'+locality17.pref+' ・ 国道'+locality17.r+'号　›');
+ $('ribbon').setAttribute('aria-label','全国マップ　'+locality17.pref);
+}else put('ribbon',mode==='race'?'対戦目標　'+money(rival.sum):mode==='daily'?'本日の挑戦　'+regions[area]+'・'+skies[weather]:[V===16?'湾岸線　/　'+gearbox16[config.box||0]+'　/　時間無制限':V>=15?'時間無制限':V>=14?'交通取締り':V>=13?'マニュアル操作':V===12?'交差点モード':'',V>=6?regions[area]:'',V>=4?skies[weather]:'',V>=5&&V<12?cars[vehicle][0]:''].filter(Boolean).join('　/　'));
 }
 function fresh(){return {mode:'home',pos:0,v:0,press:false,riding:false,person:0,goal:42,tol:4.5,time:V>=15?Infinity:90,fare:0,rides:0,perfect:0,wait:0,returning:false,ask:-1,to:-1,peak:0,elapsed:0,tip:0,feedback:'',combo:0,high:0,extra:0,spark:0,vip:false,vips:0,brakes:0,reversed:false,history:[],sequence:"",hits:0,backups:0,bonus:0}}
 function put(id,value){if($(id).textContent!==value)$(id).textContent=value}
@@ -1839,8 +2092,8 @@ button('営業開始',start,'gold');button('タイトルへ',closePanel,'plain')
 }
 function versions(){if(embedded16)return;
 dialog('バージョン選択');
-for(let i=16;i>=1;i--){
-let a=document.createElement('a');a.href=i===1?'v1.html':'?v='+i;a.className='edition'+(i===V?' chosen':'');
+for(let i=17;i>=1;i--){
+let a=document.createElement('a');a.href=i===1?'v1.html':'?v='+i;a.className='edition'+(i===(JP?17:V)?' chosen':'');
 a.innerHTML='<strong>v'+i+'</strong>'+archive[i];$('content').append(a)
 }button('閉じる',closePanel,'plain')
 }
@@ -1857,12 +2110,12 @@ if(V>=9)group('遊び方',rival?['通常','日替わり','対戦']:['通常','�
 mode=['normal','daily','race'][i];configure();setup()
 });
 if(mode==='normal'){
-if(V>=6)group('営業エリア',regions,area,i=>select('region',i,setup));
+if(JP)button('全国マップ　／　'+locality17.pref+'　›',()=>mapPanel17(origin17,true),'tune14',$('content'));else if(V>=6)group('営業エリア',regions,area,i=>select('region',i,setup));
 group('天候',skies,weather,i=>select('sky',i,setup));
 msg(['晴れの夜。標準のブレーキで走ります。','雨でブレーキの効きが19%低下。早めに離そう。','雪でブレーキの効きが32%低下。手前から減速！'][weather])
 }else{
 msg(mode==='daily'?'日本時間の午前0時に更新。全員が同じ条件で走ります。自己ベストと売上を比べよう。':'友達と同じ車・天候・ルートで挑戦。目標は '+money(rival.sum)+'！');
-msg(regions[area]+' ／ '+skies[weather]+' ／ '+cars[vehicle][0])
+msg((JP?locality17.pref:regions[area])+' ／ '+skies[weather]+' ／ '+cars[vehicle][0])
 }
 if(!embedded16&&V>=10)msg('送迎を完了すると、結果画面から友達に対戦リンクを送れます。');
 button('決定',closePanel,'gold')
@@ -1941,7 +2194,7 @@ function upgrades14(note=''){
 function rulesHelp14(){
  dialog('交通ルールと罰金','<div class="muted">赤で停止線に進入すると違反。黄色は停止の準備。交差点を通過中に赤に変わっても違反になりません。</div>');
  for(let [why,price,time] of rules14)msg(why+'　'+money(price)+' ／ 拘束 '+time+'秒');
- msg(V>=15?'違反時に罰金を引き落とし、パトカーが追跡します。55m離すと追跡終了。捕まると最も重い違反の秒数だけ拘束されます。罰金は所持金が上限でフリー走行も対象です。':'パトカーに止められると運転できません。拘束中も営業の時計は進みます。罰金は所持金が上限。フリー走行も対象です。');
+ msg(JP?'赤信号は38m以内の巡回車が前方に目撃し、約3秒後も55m以内にいる場合に取締り。白地に赤線の印が巡回車です。他車・お客さんとの接触は即時通報。罰金は所持金が上限。追跡時は55m離れると解除、低速で接近され続けると確保されます。':V>=15?'違反時に罰金を引き落とし、パトカーが追跡します。55m離すと追跡終了。捕まると最も重い違反の秒数だけ拘束されます。罰金は所持金が上限でフリー走行も対象です。':'パトカーに止められると運転できません。拘束中も営業の時計は進みます。罰金は所持金が上限。フリー走行も対象です。');
  msg('送迎のたびに運賃が所持金に入ります。車庫で車種ごとに強化できます。日替わり・対戦では標準性能で競います。');
  msg('初回はこのブラウザの過去の累計売上を引き継ぎます。端末間の共有はありません。');
  button('戻る',V>=15?how15:how13,'gold')
@@ -1996,7 +2249,8 @@ function populate14(n,first=false){
    if(!first&&(h?x-n.x:z-n.z)*sign>-99)continue;
    if((first?id:id+Math.floor(n.clock/6))%5<2&&!(X===0&&(Z===0||Z===-64)))continue;
    if(n.traffic.some(c=>c.d===d&&Math.abs(c.x-x)+Math.abs(c.z-z)<52))continue;
-   n.traffic.push({x,z,d,h,sign,id,deck:V===16&&!h&&deck16(x,z),top:8.3+(id%7)*.62,v:first&&range<55?5:8,braking:false})
+   let patrol=JP&&hash15(Math.round(X/64),Math.round(Z/64),d,19)%14===0;
+   n.traffic.push({x,z,d,h,sign,id,patrol,police:patrol,deck:V===16&&!h&&deck16(x,z),top:8.3+(id%7)*.62,v:first&&range<55?5:8,braking:false})
   }
  }
 }
@@ -2046,7 +2300,7 @@ function offence14(n,x,z,yaw,step){
  if(!g.riding&&!g.free&&!(V===16&&n.deck)){
   let s=Math.sin(yaw),c=Math.cos(yaw);
   for(let [X,Z,h,l,id] of n.spots){
-   let curb=V>=15?5.84:5.36,dx=X-(h?0:curb)-x,dz=Z+(h?curb:0)-z;
+   let curb=curb17(h,Z),dx=X-(h?0:curb)-x,dz=Z+(h?curb:0)-z;
    if(Math.abs(dx*c-dz*s)<1.22&&Math.abs(dx*s+dz*c)<2.46){n.contact=id;return 2}
   }
  }
@@ -2087,7 +2341,7 @@ function paint14(){
  $('game').classList.toggle('caught14',!!t);
  $('reset13').disabled=!!t;
  if(t){
-  put('reason14',t.why);put('loss14','罰金 '+money(t.price)+(t.price>t.paid?'　支払 '+money(t.paid):''));
+  if(JP)put('policeName17',locality17.id===12?'警視庁':locality17.pref+'警');put('reason14',t.why);put('loss14','罰金 '+money(t.price)+(t.price>t.paid?'　支払 '+money(t.paid):''));
   put('detain14','拘束　'+t.left.toFixed(1)+' 秒');
   $('bar14').style.width=100*t.left/t.duration+'%';
   put('cash14','所持金 '+money(wallet14.cash));return
@@ -2162,14 +2416,61 @@ function waypoint15(n){
  let sign=Math.sign(horizontal?Math.sin(n.yaw):Math.cos(n.yaw))||1;
  return {x:prev.x-(horizontal?sign*(26-length):0),z:prev.z-(horizontal?0:sign*(26-length)),path}
 }
-function violation15(n,k){
+// A red light can only be reported by a marked patrol with a clear view.
+function witness17(n){
+ let best=null,dist=38;
+ for(let a of n.traffic){
+  if(!a.patrol||!sameRoad16(a,n))continue;
+  let dx=n.x-a.x,dz=n.z-a.z,d=Math.hypot(dx,dz);
+  if(d>=dist||(a.h?dx:dz)*a.sign<d*.24)continue;
+  let open=true;
+  for(let u=1;u<d;u+=1.5){
+   let x=a.x+dx*u/d,z=a.z+dz*u/d;
+   if(!surface16(x,z,layer16(a,x,z))){open=false;break}
+  }
+  if(!open||n.traffic.some(b=>{
+   if(b===a||!sameRoad16(b,n))return false;
+   let x=b.x-a.x,z=b.z-a.z,l=(x*dx+z*dz)/d;
+   return l>2&&l<d-2&&Math.abs(x*dz-z*dx)<.98*d
+  }))continue;
+  best=a;dist=d
+ }
+ return best
+}
+function respond17(n,dt){
+ let p=n.report;if(!p)return;
+ if(n.chase||n.ticket){n.report=null;return}
+ if((p.delay-=dt)>0)return;
+ n.report=null;
+ let a=p.car;
+ if(!n.traffic.includes(a)||Math.hypot(a.x-n.x,a.z-n.z)>=55)return;
+ // Join the taxi's trail at the nearest visible point, without teleporting.
+ let best=Infinity,index=0;
+ for(let i=0;i<n.trace.length;i++){
+  let q=n.trace[i],d=Math.hypot(a.x-q.x,a.z-q.z);
+  if(d<best){index=i;best=d}
+ }
+ const path=n.trace.slice(index);
+ if(!path.length)path.push({x:n.x,z:n.z});
+ n.traffic.splice(n.traffic.indexOf(a),1);
+ violation15(n,0,{x:a.x,z:a.z,path})
+}
+function violation15(n,k,unit=null){
+ if(JP&&!k&&!n.chase&&!unit){
+  if(!n.report){
+   let car=witness17(n);
+   if(car)n.report={car,delay:3.2};
+  }
+  return
+ }
+ if(JP)n.report=null;
  let [why,cost,duration]=rules14[k];
  let paid=-credit14(-cost);
  n.counts[k]++;n.fines+=paid;n.tripViolations++;g.combo=0;
  if(!n.chase){
-  let spawn=waypoint15(n),dest=spawn.path[0];
+  let spawn=unit||waypoint15(n),dest=spawn.path[0];
   n.chase={...spawn,police:true,id:2,angle:Math.atan2(dest.x-spawn.x,dest.z-spawn.z),
-   v:8,lock:0,gap:Math.hypot(n.x-spawn.x,n.z-spawn.z),duration:0,why,k,price:0,paid:0,repeats:0};
+   v:JP?3:8,lock:0,gap:Math.hypot(n.x-spawn.x,n.z-spawn.z),duration:0,why,k,price:0,paid:0,repeats:0};
  }
  let car=n.chase;car.repeats++;car.price+=cost;car.paid+=paid;
  if(duration>=car.duration){car.duration=duration;car.why=why;car.k=k}
@@ -2187,11 +2488,12 @@ function capture15(n,a){
  paint14()
 }
 function chase15(n,dt){
- trace15(n);let a=n.chase;if(!a)return;
+ trace15(n);if(JP)respond17(n,dt);let a=n.chase;if(!a)return;
  let last=a.path.at(-1)||a;
  if(Math.hypot(last.x-n.x,last.z-n.z)>.48)a.path.push({x:n.x,z:n.z});
  let top=(V===16&&n.deck?23:15.8)+Math.min(2.2,(a.repeats-1)*.8);
- a.v=Math.min(top,a.v+dt*3.8);
+ if(JP)top=(n.deck?17.5:11.5)+Math.min(1.5,(a.repeats-1)*.5);
+ a.v=Math.min(top,a.v+dt*(JP?1.65:3.8));
  let travel=a.v*dt;
  while(travel>0&&a.path.length){
   let p=a.path[0],dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz);
@@ -2204,8 +2506,8 @@ function chase15(n,dt){
   if(step>=d)a.path.shift()
  }
  a.gap=Math.hypot(n.x-a.x,n.z-a.z);
- a.lock=a.gap<6.4?a.lock+dt:0;
- if(a.lock>=.75){capture15(n,a);return}
+ a.lock=a.gap<(JP?5.8:6.4)&&(!JP||Math.abs(g.v)<3.5)&&(!JP||sameRoad16(n,{deck:deck16(a.x,a.z),z:a.z}))?a.lock+dt:0;
+ if(a.lock>=(JP?2.2:.75)){capture15(n,a);return}
  if(a.gap>=55){
   n.chase=null;n.escapes++;n.alert='追跡を振り切った！';n.alertEnd=n.clock+2.6;
  }
@@ -2218,13 +2520,14 @@ function hud15(n){
   put('range15',Math.round(a.gap)+' m');
   put('wanted15',a.gap<9?'パトカー接近':'追跡中');
   $('gap15').style.width=clamp13(100*a.gap/55,0,100)+'%';
-  put('notice',n.clock<n.alertEnd?n.alert:a.gap<9?'確保されそう！':'55 m 離すと逃走成功')
+  put('notice',n.clock<n.alertEnd?n.alert:a.gap<9?(JP&&Math.abs(g.v)>=3.5?'パトカーが接近中':'確保されそう！'):'55 m 離すと逃走成功')
  }else if(n.clock<n.alertEnd&&!n.ticket)put('notice',n.alert)
 }
 function pause15(){
  if(!['ready','play'].includes(g.mode))return;
  g.resume=g.mode;go('pause');let n=g.city;
  dialog('休憩中','<div class="muted">'+(g.free?'フリー走行':'送迎 '+g.rides+'組　売上 '+money(g.fare))+'</div>');
+ if(JP)msg(locality17.pref+'　国道'+locality17.r+'号沿線　／　走破 '+stamps17.size+' / 47　→ '+place17(n.z+(Math.cos(n.yaw)>=0?768:-768)).pref+'方面');
  msg('所持金 '+money(wallet14.cash)+'　／　罰金支払 '+money(n.fines));
  msg('逃走成功 '+n.escapes+'回　／　確保 '+n.caught+'回');
  if(V===16)button('操作方法・感度　／　'+modes16[method16],steerPanel16,'tune14',$('content'));if(n.chase)msg('追跡中です。走行を終えても支払い済みの罰金は戻りません。');
@@ -2232,8 +2535,9 @@ function pause15(){
  button(g.free?'走行を終える':'営業を終えて精算',g.free?home:()=>{n.chase=null;finish()},'plain')
 }
 function how15(){
- dialog('時間無制限の夜間営業','<p><b>1</b>片側2車線の街を走ってお客さんを探そう。近くにいると地図に黄色い点が出ます。黄色の枠で停車して乗車し、目的地へ送ると入金されます。</p><p><b>2</b>左右にハンドルをドラッグ。アクセルを離すと減速し、停車後にブレーキを押し直すとバックします。</p><p><b>3</b>違反するとパトカーが追跡。距離を55mまで広げると逃走成功。追いつかれると拘束されます。追跡中は乗降できません。</p>');
- if(V===16){msg('営業設定または休憩中に「操作方法・感度」を選択。ハンドルは指を置いてからの移動量で調整できます。');msg('最初の交差点を直進で高架の湾岸線、左右は一般道。緑の標識が高速、青は一般道。速度標識は目安です。');msg('カメラ / C で車内・俯瞰・後方を切替。営業設定から 6MT とクラッチ操作を選べます。Q / E で変速、Shift でクラッチ、I で再始動。')}msg('運賃は送迎ごとに保存。休憩メニューの「営業を終えて精算」で成績を記録します。フリー走行は送迎なしで罰金あり。');
+ dialog('時間無制限の夜間営業',JP?'<p><b>1</b>タイトルの「全国マップ」で出発地を選択。最初の信号を直進して各地を巡ろう。高速では緑の標識、一般道では青の案内が目印。</p><p><b>2</b>左側通行で黄色い点のお客さんを探し、枠内に停車して乗降。ブレーキは停車後に押し直すとバック。</p><p><b>3</b>赤信号は巡回車が目撃すると数秒後に追跡。接触事故は即時通報。追跡中は乗降できません。</p>':'<p><b>1</b>片側2車線の街を走ってお客さんを探そう。近くにいると地図に黄色い点が出ます。黄色の枠で停車して乗車し、目的地へ送ると入金されます。</p><p><b>2</b>左右にハンドルをドラッグ。アクセルを離すと減速し、停車後にブレーキを押し直すとバックします。</p><p><b>3</b>違反するとパトカーが追跡。距離を55mまで広げると逃走成功。追いつかれると拘束されます。追跡中は乗降できません。</p>');
+ if(V===16){msg('営業設定または休憩中に「操作方法・感度」を選択。ハンドルは指を置いてからの移動量で調整できます。');if(JP)msg('国道の番号・方面の参考　国土交通省「一般国道路線別一覧表」。実際の道路や交通規制とは異なります。');
+ if(!JP)msg('最初の交差点を直進で高架の湾岸線、左右は一般道。緑の標識が高速、青は一般道。速度標識は目安です。');msg('カメラ / C で車内・俯瞰・後方を切替。営業設定から 6MT とクラッチ操作を選べます。Q / E で変速、Shift でクラッチ、I で再始動。')}msg('運賃は送迎ごとに保存。休憩メニューの「営業を終えて精算」で成績を記録します。フリー走行は送迎なしで罰金あり。');
  msg('PC　W 加速　A・D 操舵　S 制動・後退　Space 停車　R 復帰　C 視点　P 休憩');
  button('交通ルール・罰金・車両強化',rulesHelp14,'tune14',$('content'));
  button('営業開始',()=>start(),'gold');button('タイトルへ',closePanel,'plain')
@@ -2603,13 +2907,13 @@ function scan13(){
 }
 
 function nav13(n){
- let p=[n.x,n.z],d=hyp13(p,n.target),a=n.guide;if(V===16&&n.deck&&!a[1])return '湾岸線　出口へ';
+ let p=[n.x,n.z],d=hyp13(p,n.target),a=n.guide;if(V===16&&n.deck&&!a[1])return JP?'周遊線　出口へ':'湾岸線　出口へ';
  if(inside13(n,n.target))return '枠内で停車';
  if(V===16&&a.length>=2){
   let point=world16(n.x,n.z),i=1;
   while(i<a.length-1&&hyp13(a[i],p)<6)i++;
   let q=world16(...a[i]),angle=Math.atan2(q[0]-point[0],q[1]-point[1])-n.yaw;
-  if(n.deck)return '湾岸線　出口まで '+Math.ceil(Math.abs(a[1][1]-n.z))+' m';
+  if(n.deck)return (JP?'周遊線':'湾岸線')+'　出口まで '+Math.ceil(Math.abs(a[1][1]-n.z))+' m';
   if(d>14&&Math.cos(angle)<-.4)return g.riding?'目的地は後方':'お客さんは後方';
   if(d>14&&Math.max(delta13(n.x),delta13(n.z))<=6&&Math.abs(Math.sin(angle))>.7)return Math.sin(angle)>0?'↱ ここを右折':'↰ ここを左折';
   if(d>=15){
@@ -2647,7 +2951,7 @@ function hud13(){
  let wish=g.riding?requests[g.ask][0]+(g.ask===1&&V<15?' あと'+Math.max(0,g.limit-g.elapsed).toFixed(1)+'秒':''):g.free?(V>=14?'時間無制限・罰金あり':'時間無制限　送迎なし'):!t?'近くのお客さんは地図に黄色で表示':'黄色の枠で停車して乗車';
  put('wish',wish);
  put('km',String(Math.round(v*3.6)));
- let info=skies[weather]+'　'+(n.distance/1000).toFixed(2)+' km';
+ let info=(JP?locality17.city:skies[weather])+'　'+(n.distance/1000).toFixed(2)+' km';
  if(V<15&&ghost?.length){let peer=0;for(let [t,sum] of ghost)if(t<=(90-g.time)*10)peer=sum;
  info=(mode==='race'?'対戦':'自己ベスト')+'比 '+money(g.fare-peer)}else if(V>=15&&mode==='race')info='目標 '+money(rival.sum);
  put('lineInfo',info);put('gear13',g.v<0||n.reverse?'R':'D');
@@ -2680,7 +2984,7 @@ function map13(){
   ctx.fillStyle=focus?'#ffca22':'#ffef9f';ctx.fill();
   ctx.lineWidth=3;ctx.strokeStyle=focus?'#fff':'#091328';ctx.stroke()
  }
- if(V>=14)for(let a of n.traffic){if(V===16&&!sameRoad16(n,a)&&Math.hypot(n.x-a.x,n.z-a.z)<32)continue;let [u,v]=proj([a.x,a.z]);ctx.fillStyle=a.braking?'#ee8393':'#bbcbee';ctx.fillRect(u-3,v-3,6,6)}
+ if(V>=14)for(let a of n.traffic){if(V===16&&!sameRoad16(n,a)&&Math.hypot(n.x-a.x,n.z-a.z)<32)continue;let [u,v]=proj([a.x,a.z]);if(a.patrol){ctx.fillStyle='#ffffff';ctx.fillRect(u-5,v-5,10,10);ctx.fillStyle='#f04c56';ctx.fillRect(u-5,v-2,10,4)}else{ctx.fillStyle=a.braking?'#ee8393':'#bbcbee';ctx.fillRect(u-3,v-3,6,6)}}
  if(n.chase){
   let [px,py]=proj([n.chase.x,n.chase.z]);px=clamp13(px,12,248);py=clamp13(py,12,228);
   ctx.beginPath();ctx.arc(px,py,10,0,Math.PI*2);ctx.fillStyle='#ff344e';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()
@@ -2927,7 +3231,7 @@ function tick(dt){
 if(g.mode!=='play')return;
 if(V<15&&!g.free)g.time-=dt;g.spark=Math.max(0,g.spark-dt*1.45);
 if(g.time<=0){finish();return}
-if(V>=14){let n=g.city;traffic14(n,dt);if(V>=15&&!n.ticket)chase15(n,dt);if(n.ticket){n.ticket.left-=dt;if(g.riding)g.elapsed+=dt;if(n.ticket.left<=0)release14(n);return}}
+if(V>=14){let n=g.city;if(JP)district17(n,dt);traffic14(n,dt);if(V>=15&&!n.ticket)chase15(n,dt);if(n.ticket){n.ticket.left-=dt;if(g.riding)g.elapsed+=dt;if(n.ticket.left<=0)release14(n);return}}
 if(g.wait>0){g.wait=Math.max(0,g.wait-dt);return}
 if(g.riding)g.elapsed+=dt;if(V>=13){tick13(dt);return}if(V===12){tickCity(dt);return}
 if(g.returning){
@@ -3042,6 +3346,7 @@ if(V===16){
 }
 if(V>=13&&g.mode==='ready'){if(V>=14)traffic14(g.city,Math.min(dt,.05));tick13(Math.min(dt,.05));dt=0}if(dt>.65&&g.mode==='play')pause();
 while(dt>0&&g.mode==='play'){let step=Math.min(dt,1/120);tick(step);dt-=step}
+if(JP&&g.city&&locality17!==place17(g.city.z)&&g.mode==='play')district17(g.city,0);
 if(g.mode!=='home')hud();
 if(V>=13&&g.mode!=='home')map13();if(V===12&&g.mode!=='home')mapView();if(V>=11)world3.render(t/1000,g);else{draw(t/1000,g);details(t/1000,g);}requestAnimationFrame(frame)
 }
@@ -3050,12 +3355,24 @@ window.addEventListener('hashchange',()=>{rival=challenge();mode=rival?'race':'n
 // v16. Road coordinates (x,z) identify blocks. The vehicle's heading is in
 // physical space. Invert the local tangent matrix before integrating motion.
 const wave16=Math.PI/128;
+function side17(j){return JP&&mod(j,3)===2}
+function curb17(h,z){return h&&side17(Math.round(z/64))?3.24:V>=15?5.84:5.36}
 function bend16(z){
+ if(JP){
+  let p=place17(z),a=mod(z+128,768)*Math.PI/384;
+  let amp=[9,15,21,6,4,10,17,19][p.t],f=1+p.id%3;
+  return (p.id%2?-1:1)*amp*((1-Math.cos(a))+.42*(1-Math.cos(f*a))+.24*Math.sin(3*a)*(1-Math.cos(a)))
+ }
  let t=mod(z,768);
  return t<512?17*(1-Math.cos(wave16*t)):t<704?9*(1-Math.cos((t-512)*Math.PI/96)):0
 }
 function sweep16(x){return 12*Math.sin(x*.026)-4*Math.sin(x*.011)}
-function terrain16(x,z){return 3.8*Math.sin(x*.018)+3.6*Math.cos(z*.021)+1.7*Math.sin((x-z)*.019)}
+function terrain16(x,z){
+ if(JP){
+  let p=place17(z),f=Math.PI*mod(z+128,768)/384;
+  return 2.4*Math.sin(x*.023)+1.4*Math.cos((x-z)*.016)+[1.5,1,7,1.3,2,2.5,1,6][p.t]*(1-Math.cos(f))*(.66+.34*Math.sin(f*3+p.id))
+ }
+ return 3.8*Math.sin(x*.018)+3.6*Math.cos(z*.021)+1.7*Math.sin((x-z)*.019)}
 function ramp16(z){
  let t=mod(z,768);
  return 10.5*(.5-.5*Math.cos(Math.PI*clamp13((Math.min(t,512-t)-8)/112,0,1)))
@@ -3073,10 +3390,10 @@ function yaw16(x,z,h,sign=1){
 function express16(i,j){return mod(i,5)===0&&mod(j,12)<8}
 function over16(i,j){return express16(i,j)&&mod(j,12)>0}
 function open16(i,j,h){
- if(!h)return !(mod(i,5)===2&&mod(j,6)===3);
+ if(!h)return !(mod(i,5)===2&&mod(j,6)===(JP?2+place17(j*64).id%3:3));
  let row=mod(j,12),col=mod(i,5);
  if(row===1||row===7)return col!==4&&col!==0;
- return !(mod(j,3)===2&&col===(mod(Math.floor(j/3),2)?3:1))
+ return !(mod(j,3)===2&&col===(mod(Math.floor(j/3)+(JP?place17(j*64).id:0),2)?3:1))
 }
 function edge16(i,j,d){
  if(over16(i,j)&&!(d%2))return null;
@@ -3101,13 +3418,14 @@ function surface16(x,z,deck){
  if(deck)return deck16(x,z)||dx<=6&&dz<=6&&!over16(i,j);
  if(dx<=6&&dz<=6)return !over16(i,j)||![1,7].includes(mod(j,12));
  if(dx<=6)return !express16(i,Math.floor(z/64))&&open16(i,Math.floor(z/64),0);
- return dz<=6&&open16(Math.floor(x/64),j,1)
+ return dz<=(side17(j)?3.32:6)&&open16(Math.floor(x/64),j,1)
 }
 function clear16(n,x,z,a){
  let [u,v]=local16(x,z,a),[sideX,sideZ]=local16(x,z,a+Math.PI/2),deck=layer16(n,x,z);
  for(let d of [-1.38,0,1.38])for(let side of [-1,1]){
   let X=x+d*u+side*.93*sideX,Z=z+d*v+side*.93*sideZ;
   let nearRamp=mod(Z,768)<11||Math.abs(mod(Z,768)-512)<11;
+  if(JP&&deck&&mod(Z,768)>9&&mod(Z,768)<503&&(X-grid13(x))*Math.sign(x-grid13(x)||1)<.19)return false;
   if(!surface16(X,Z,deck||nearRamp&&deck16(X,Z)))return false
  }
  return true
@@ -3289,11 +3607,30 @@ function display16(n){
  let a=approach14(n),i=Math.round(a.x/64),j=Math.round(a.z/64);
  let tee=!edge16(i,j,a.h?(a.sign>0?1:3):a.sign>0?0:2);
  let label=n.deck?'K1　湾岸線　出口 '+Math.max(0,Math.ceil(distance))+' m':entry?'↑ 湾岸線　← 市街地 →':tee?'T字路　左右に進む':(Math.abs(grade)>3?(grade>0?'上り坂 ':'下り坂 ')+Math.abs(grade)+'%':'市街地　一般道');
- if(!g.riding&&(g.free||!n.target||n.deck)){
+ if(JP){
+  let p=place17(n.z),q=place17(n.z+forward*768);
+  let narrow=axis16(n)===1&&side17(Math.round(n.z/64));
+  let type=n.deck?'周遊線':narrow?'生活道路':'国道'+p.r+'号沿線';
+  let distanceToStage=Math.ceil(forward>0?768-mod(n.z+128,768):mod(n.z+128,768));
+  if(!g.riding&&(g.free||!n.target))put('dest',p.pref+'　／　'+type);
+  if(g.riding&&n.target)put('dest',(g.vip?'VIP　':'送迎　')+stop17(n.target[0],n.target[1])+'　'+Math.ceil(n.remaining)+' m');
+  if(!g.riding&&n.target&&!g.free)put('dest',p.city+'　'+tripName[n.target[3]]+'　'+money(fares[n.target[3]]));
+  if(n.deck)label='出口 '+Math.max(0,Math.ceil(distance))+' m　'+p.city;
+  else if(entry)label='↑ 周遊線　← 一般道 →';
+  else if(!tee)label=stop17(n.x,n.z)+'　'+(narrow?'30':50)+' km/h';
+  if(!n.chase&&!n.ticket&&!n.warning&&!g.wait&&n.clock>=n.alertEnd&&(n.deck||!a.lamp||a.dist>32)){
+   if(n.clock<n.tourEnd)put('notice','ようこそ　'+p.pref+'へ');
+   else if(n.clock<n.stampEnd)put('notice','✓ '+p.pref+' 走破　'+stamps17.size+' / 47')
+  }
+  if(!g.riding&&(g.free||!n.target||n.deck)){
+   put('meters',label);
+   put('wish',Math.abs(Math.cos(n.yaw))>.56?(n.deck?'80 km/h　':'')+q.pref+'まで '+distanceToStage+' m':p.city+'　／　'+terrainNames17[p.t])
+  }
+ }else if(!g.riding&&(g.free||!n.target||n.deck)){
   put('meters',label);
   put('wish',n.deck?'高架区間　／　'+(grade>0?'＋':'')+grade+'%　／　80 km/h':g.free?'フリー走行　／　時間無制限':'黄色い点を探そう')
  }
- if(entry&&!g.free&&!g.riding&&n.target)put('wish','↑ 湾岸線　← 市街地 →');
+ if(entry&&!g.free&&!g.riding&&n.target)put('wish',JP?'↑ 周遊線　← 一般道 →':'↑ 湾岸線　← 市街地 →');
  if(n.deck&&!n.ticket&&a.dist>75)show('signal14',false);
  if(!n.chase&&!n.ticket&&n.clock<n.infoEnd)put('notice',n.info);
  if(!n.chase&&n.stall)put('notice','クラッチを切って再始動');
@@ -3313,12 +3650,18 @@ function map16(n,line,bx,bz,scale){
  let r=Math.ceil(175/scale/64)+1;
  for(let deck of [false,true])for(let i=bx-r;i<=bx+r;i++)for(let j=bz-r;j<=bz+r;j++)for(let h=0;h<2;h++){
   if(!open16(i,j,h)||(!h&&express16(i,j))!==deck||Math.hypot((i+.5*h-bx)*64,(j+.5*(1-h)-bz)*64)>235/scale+76)continue;
-  arc([64*i,64*j],[64*(i+h),64*(j+1-h)],deck?'#20ad98':'#445d82',deck?15:12)
+  arc([64*i,64*j],[64*(i+h),64*(j+1-h)],deck?'#20ad98':'#445d82',deck?15:h&&side17(j)?7:12)
  }
  for(let i=1;i<n.guide.length;i++)arc(n.guide[i-1],n.guide[i],'#ffda49',6)
 }
 
-if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWorld();if(V===12)setupCity();if(V>=13)input13();const releaseName=V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
+if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWorld();if(V===12)setupCity();if(V>=13)input13();if(JP){
+ root16.classList.add('japan17');
+ let ribbon=$('ribbon');ribbon.setAttribute('role','button');ribbon.setAttribute('tabindex',0);
+ ribbon.onclick=()=>mapPanel17();ribbon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPanel17()}};
+ root16.setAttribute('aria-label','深夜タクシー 全国版')
+}
+const releaseName=JP?'v17':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
 
 })();
 </script>
