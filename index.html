@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v17 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="47都道府県を巡る日本周遊コースを走る3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v17.1 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="47都道府県を巡る日本周遊コースを走る3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#090d2e;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:800;user-select:none;-webkit-user-select:none}
 main{position:relative;--edge:clamp(14px,3vw,40px);--top:max(env(safe-area-inset-top),clamp(14px,3.5vh,35px))}
@@ -1983,9 +1983,9 @@ function mapPanel17(id=origin17,from=false){
  const p=places17[id];
  dialog('全国マップ');
  let card=document.createElement('section');card.className='tour17';
- const xy=q=>q.group===6&&q.id===46?[23,71]:[14+(q.lon-129)*9.3,138-(q.lat-31)*10.2];
+ const xy=q=>q.group===6&&q.id===46?[23,71]:[8+(q.lon-128)*8.75,6+(45.55-q.lat)*9.35];
  const [cx,cy]=xy(p);
- card.innerHTML='<svg viewBox="0 0 175 150" aria-label="全国の出発地点" role="img"><defs><pattern id="net17" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#334563" stroke-width=".6"/></pattern></defs><rect width="175" height="150" fill="url(#net17)"/><g fill="#255468" stroke="#60a9b6" stroke-width=".9" stroke-linejoin="round"><path d="M119 32L116 25 122 19 128 20 132 7 139 0 149 12 166 16 157 20 151 28 141 23 130 26 124 23 123 30Z M113 34L118 29 123 33 128 46 123 55 118 61 122 67 119 78 111 82 112 87 105 85 103 92 98 87 92 94 85 95 84 91 78 95 74 104 67 106 64 99 69 95 64 93 55 98 45 99 33 109 25 108 36 97 46 94 51 90 62 89 69 84 76 87 82 77 87 76 85 82 93 81 98 71 107 63 115 55 111 49Z M37 108L46 101 54 100 59 106 51 109 46 116 42 111 35 115Z M13 112L21 106 29 110 26 116 31 119 25 126 25 135 21 138 18 132 16 137 13 131 18 120 10 123 8 115Z" transform="translate(0 -1)"/><path d="M16 77L24 69 33 65 26 72Z"/></g><g stroke="#83abbb" stroke-dasharray="2 2" fill="none"><path d="M3 84H34L43 74V50"/></g>'+places17.map(q=>{const [x,y]=xy(q);return '<circle cx="'+x+'" cy="'+y+'" r="1.8" fill="'+(stamps17.has(q.id)?'#ffd650':q.group===p.group?'#6affdd':'#8aadc7')+'"/>'}).join('')+'<circle cx="'+cx+'" cy="'+cy+'" r="6" stroke="#ffdb52" fill="#ffdb5244"/><circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#ffda50"/></svg><div><small>JAPAN TOUR　'+(id+1).toString().padStart(2,'0')+'</small><strong>'+p.pref+'</strong><b>国道'+p.r+'号沿線</b><span>'+terrainNames17[p.t]+'　／　'+p.city+'</span><span>'+p.stops[0]+' → '+p.stops[4]+'</span><small>走破 '+stamps17.size+' / 47</small></div>';
+ card.innerHTML='<svg viewBox="0 0 175 150" aria-label="全国の出発地点" role="img"><defs><pattern id="net17" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#334563" stroke-width=".6"/></pattern></defs><rect width="175" height="150" fill="url(#net17)"/><g fill="#255468" stroke="#69b2c0" stroke-width=".65" stroke-linejoin="round"><path d="M129.6 6.2L136.6 11.6L142.8 15.8L151.1 20L160.3 16.6L157.5 23.2L164.8 26.1L161.8 28L151.7 30.7L145.8 32.2L141.4 40.1L131.7 34.3L128 33.6L121.6 36.7L120 34.2L116.2 34L115.7 37.9L123.1 41L115 45.1L112.5 44.7L110.9 38.1L111.7 33.6L116.9 29.7L115.9 26.1L124.8 27.6L125.6 23.4L127.5 16.8L126.7 8.4Z M116 45.7L118.7 46.4L119.8 49.6L121.9 47L119.8 45.6L125.4 43.3L126 51.3L130.9 61.2L129 71.2L125.7 74.6L121.9 73.7L121.4 78.2L122 85.2L118.7 89.3L117.8 92.7L120.9 97.8L116.8 102.3L114.7 104.4L111.3 105.5L111.4 101.9L113.6 99.3L112.4 98.7L111.3 98.7L110.5 99.9L109.7 100.8L111.3 102.3L109.5 103.4L108.5 101.8L105 102.3L105.7 105.3L103.3 108.7L101.5 106L102.1 103.9L100.1 104.3L98.2 106.6L97.2 108.7L87.6 108.7L89.3 106.5L86.2 106.7L85.6 104.4L83.3 105.4L82.7 107.3L86.4 111.3L81.1 112.6L77.6 118.7L75.7 119.5L70 115.6L70 111.4L72.8 108.8L72.8 107.8L71 108.1L68.5 108.8L65 107.4L60.3 109L53.1 110.9L47.6 111.4L46 111.6L44.2 114.8L41 115.4L37.8 113.9L34.4 114.8L32.9 114.9L32.9 110.7L37.3 109.7L44.1 104.6L48.4 99.5L55 99.3L56.8 100.2L62.1 99L70.7 97.4L73.5 100.2L78 98.5L77.2 95.2L83.6 87.9L84.3 83L90 81L88.9 85L86.5 87.3L89.7 88L92.3 85.6L97.5 84.2L106.3 74.9L109.1 67.6L112.2 60.8L109.9 57.9L113 55.8L111.4 51.9L115.5 49.9Z M43.2 120.1L49.1 116L51.4 112.8L56.2 114.2L57.8 110.6L61.2 110L66.1 111.7L66.1 115L62.1 118.2L62.1 121L56.7 118.6L52.8 120.9L51.3 126L47.2 124.2L46.1 120.9L47.7 119.1Z M33.5 114.4L36.3 117.3L40.2 117L40.5 119.2L39 120.6L42.4 120.9L43.7 124.6L39.8 130L38.4 134.8L36.4 138.7L34.5 137.7L31.3 142.4L31.4 136L30.1 137.6L31.2 140.5L27.2 139.1L27.9 135.3L26.8 131L30.3 127.9L30.8 125L29.2 121.8L27.2 122.9L28.8 125.5L25.3 127.5L23.2 127.6L22.4 124.1L21.6 120L25.8 118L28.7 117.4L29.7 115.1Z M104.3 73.3L98.4 77.7L95.5 75.9Z M69.1 108.4L65.8 112.2L68.1 111.7Z"/><path d="M21 74L23 70 24 68 29 64 28 62 31 63 36 58 34 64 29 67 25 72Z"/><path d="M13 76l3 -1 -1 2Z M7 77l1 1 1 -2Z"/></g><g stroke="#83abbb" stroke-dasharray="2 2" fill="none"><path d="M3 84H34L43 74V50"/><text x="7" y="58" fill="#a1bdc9" stroke="none" font-size="6">沖縄</text></g>'+places17.map(q=>{const [x,y]=xy(q);return '<circle cx="'+x+'" cy="'+y+'" r="1.5" fill="'+(stamps17.has(q.id)?'#ffd650':q.group===p.group?'#6affdd':'#8aadc7')+'"/>'}).join('')+'<circle cx="'+cx+'" cy="'+cy+'" r="6" stroke="#ffdb52" fill="#ffdb5244"/><circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#ffda50"/></svg><div><small>JAPAN TOUR　'+(id+1).toString().padStart(2,'0')+'</small><strong>'+p.pref+'</strong><b>国道'+p.r+'号沿線</b><span>'+terrainNames17[p.t]+'　／　'+p.city+'</span><span>'+p.stops[0]+' → '+p.stops[4]+'</span><small>走破 '+stamps17.size+' / 47</small></div>';
  $('content').append(card);
  const tabs=document.createElement('div');tabs.className='tabs17';$('content').append(tabs);
  regions17.forEach((s,k)=>button(s,()=>mapPanel17(places17.find(q=>q.group===k).id,from),'area17'+(p.group===k?' lit17':''),tabs));
@@ -2388,7 +2388,7 @@ function vacant15(n){
   n.remaining=n.guide.slice(1).reduce((sum,b,i)=>sum+hyp13(n.guide[i],b),0)
  }
 }
-function init15(n){if(V===16)Object.assign(n,{gear:1,rpm:900,stall:false,clutch:false,launch:.6,deck:false,infoEnd:0,yaw:yaw16(-1.45,-56,0)});
+function init15(n){if(V===16)Object.assign(n,{gear:1,rpm:900,stall:false,clutch:false,launch:.6,deck:false,infoEnd:0,yaw:yaw16(-1.45,n.z,0)});
  Object.assign(n,{x:-1.45,served:new Set(),chase:null,caught:0,escapes:0,trace:[],tripViolations:0,alert:'',alertEnd:0,contact:null});
  trace15(n);
 }
@@ -2563,7 +2563,7 @@ function resetInputs(atStop=false){
 }
 function init13(free){
  resetInputs();g.free=free;
- g.city={x:0,z:-56,yaw:0,steer:0,reverse:false,braking:false,distance:0,
+ g.city={x:0,z:JP?-49:-56,yaw:0,steer:0,reverse:false,braking:false,distance:0,
    target:null,level:0,lastStop:null,warning:0,bumps:0,guide:[],spots:[],trail:0};
  if(V>=15)init15(g.city); scan13();if(V>=14)begin14();
 }
@@ -3442,6 +3442,7 @@ function recover16(n){
   for(let sign of [dir,-dir])for(let delta of [0,-2,2,-5,5,-8,8,-12,12]){
    for(let lane of [1.45,4.22]){
     let x=axis?n.x+delta:grid13(n.x)-lane*sign,z=axis?grid13(n.z)+lane*sign:n.z+delta;
+    if(JP&&!n.deck&&delta13(axis?x:z)<11.2)continue;
     if(layer16(n,x,z)!==n.deck)continue;
     let cost=Math.hypot(x-n.x,z-n.z)+(axis===h?0:6)+(sign===dir?0:10)+(lane>2?1:0);
     if(best&&cost>=best.cost)continue;
@@ -3661,7 +3662,7 @@ if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWor
  ribbon.onclick=()=>mapPanel17();ribbon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPanel17()}};
  root16.setAttribute('aria-label','深夜タクシー 全国版')
 }
-const releaseName=JP?'v17':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
+const releaseName=JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
 
 })();
 </script>
