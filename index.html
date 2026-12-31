@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v19 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="OpenStreetMapの詳細エリアと国土地理院の広域マップで日本各地を走れる3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v20 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="OpenStreetMapの詳細エリアと国土地理院の広域マップで日本各地を走れる3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#090d2e;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:800;user-select:none;-webkit-user-select:none}
 main{position:relative;--edge:clamp(14px,3vw,40px);--top:max(env(safe-area-inset-top),clamp(14px,3.5vh,35px))}
@@ -222,6 +222,10 @@ nav{width:auto;gap:3px}nav button{padding:0 7px}
 #tips13,#dash13{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:clamp(13px,1.9vh,17px);text-shadow:0 2px 5px #070816;pointer-events:none}
 #tips13{bottom:var(--inset);color:#d1def9}
 #dash13{bottom:calc(var(--bottom) + 3vh);padding:7px 14px;border-radius:13px;background:#0c142db8}
+#limit20:not([hidden]){display:inline-grid;place-items:center;width:1.95em;height:1.95em;vertical-align:middle;background:#fafaff;border:.23em solid #ea3847;color:#142d63;border-radius:50%;font:bold clamp(14px,2.35vh,21px)/1 Arial,sans-serif;margin-right:.62em;text-shadow:none;box-shadow:0 0 0 1px #fae3ce}
+#limit20[data-fast="1"]{box-shadow:0 0 0 2px #fff,0 0 16px 5px #ff4659;color:#c72331}
+#signal14[data-lamp="3"]{background:#a62234;border-color:#ffc5bf;color:white}
+#signal14[data-lamp="3"] i,#signal14[data-lamp="3"] #secs14{display:none}
 #dash13 .speed{display:inline;position:static;text-align:center}
 #dash13 #km{font-size:clamp(25px,5vh,46px);font-style:italic}
 #dash13 #lineInfo{display:block;margin:1px auto 0;font:700 clamp(12px,2vh,17px) monospace;color:#ffdf65;max-width:none}
@@ -562,7 +566,7 @@ html,body{padding:0!important;margin:0!important}
 <button id="tiltPad16" hidden>ジャイロ<span id="tiltLive16">中心を設定</span></button>
 <div id="readout16" hidden><b id="angle16">0°</b><i><em id="angleNeedle16"></em></i></div>
 <div id="box16" hidden><button id="ignite16" hidden>再始動</button><button id="clutch16" hidden>クラッチ</button><button id="shiftDown16" aria-label="シフトダウン">−</button><button id="shiftUp16" aria-label="シフトアップ">＋</button></div>
-<div id="dash13"><div><b id="gear13">D</b><span id="speed13"></span></div><div id="rpm16" hidden></div></div>
+<div id="dash13"><div><span id="limit20" hidden></span><b id="gear13">D</b><span id="speed13"></span></div><div id="rpm16" hidden></div></div>
 <div id="pedals13"><button id="stop13" aria-label="ブレーキ・停車後に押し直して後退"><svg viewBox="0 0 42 32"><rect x="2" y="7" width="38" height="21" rx="5"/><path d="M11 13v9m7-9v9m7-9v9m7-9v9"/></svg><span id="stopText13">ブレーキ</span></button>
 <button id="gas13" aria-label="アクセル"><svg viewBox="0 0 42 46"><rect x="9" y="2" width="24" height="42" rx="5"/><path d="M16 10v26m5-26v26m5-26v26"/></svg>アクセル</button></div>
 <div id="tips13"><span id="coach13"></span><span id="pc13">W 加速　S ブレーキ・後退　A D ハンドル　R 復帰</span></div></div></section>
@@ -1245,11 +1249,11 @@ function lights(x,z){
 
 // Reusable facade materials, generated at full resolution once for each property type.
 
-function surfaceArt18(id,floors){
- const key=id%18+'_'+floors;
+function surfaceArt18(id,floors,use=0){
+ const key=id%18+'_'+floors+'_'+use;
  if(facades18.has(key))return facades18.get(key);
  let image=document.createElement('canvas'),W=image.width=384,H=image.height=144+floors*94,c=image.getContext('2d');
- let rng=seed(id%18*9023+floors),type=id%3,lit=['#e3a96b','#ffdda3','#a2bace','#ffebbe','#80a8bf'];
+ let rng=seed(id%18*9023+floors),type=use===2?1:use===3?2:use===1||use===5?0:id%3,lit=['#e3a96b','#ffdda3','#a2bace','#ffebbe','#80a8bf'];
  function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
  function tint(y,b,...cols){let g=c.createLinearGradient(0,y,0,b);cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
  function glow(x,y,r,color){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');rect(x-r,y-r,2*r,2*r,g)}
@@ -1279,7 +1283,31 @@ function surfaceArt18(id,floors){
  for(let x=2;x<384;x+=type===2?46.5:95){
   rect(x,0,type===2?3:5,H-144,'#172335');rect(x+1,0,1,H-144,'#99abc565')
  }
- let y=H-144,brand=id%9,names=['深夜珈琲','旬菜  みなと','北星薬局','駅前書店','らーめん 一番','日ノ出ビル','月光酒店','まちの食堂','中央ホテル'];
+ let y=H-144;
+ if(use&&use!==4){
+  rect(0,y,W,144,tint(y,H,'#101e2a',wall,'#172234'));
+  if(use===5){
+   for(let xx of [12,198]){
+    rect(xx,y+18,168,116,'#596168');
+    for(let i=20;i<134;i+=6)rect(xx,y+i,168,2,'#363e48')
+   }
+  }else{
+   let glass=use===3;
+   for(let i=0;i<6;i++){
+    let x=8+i*62;
+    rect(x,y+26,56,glass?105:69,tint(y+26,y+107,'#172132',glass?'#547282':'#354454','#0c1526'));
+    rect(x,y+27,55,3,'#cbb485');rect(x+25,y+26,2,68,'#121d2c')
+   }
+   let x=glass?140:38;
+   rect(x,y+13,96,124,'#0c1421');rect(x+6,y+19,84,114,tint(y+19,y+133,'#e4cea6','#706859','#222c37'));
+   rect(x+46,y+20,4,115,'#151c28');rect(x-11,y+10,118,8,'#778092');
+   rect(x-8,y+15,112,3,'#ffde9b');glow(x+48,y+22,85,'#ffcd6c55');
+   if(use===1)for(let i=0;i<9;i++)rect(152+24*i,y+96,20,36,'#282c39')
+  }
+  rect(0,H-10,W,10,'#535f68');
+  facades18.set(key,image);return image
+ }
+ let brand=id%9,names=['深夜珈琲','旬菜  みなと','北星薬局','駅前書店','らーめん 一番','日ノ出ビル','月光酒店','まちの食堂','中央ホテル'];
  let accent=['#cb994f','#ffcc89','#38dac1','#91ccff','#ff522b','#abbfcc','#df8454','#ffb088','#b3c8ea'][brand];
  let shutter=brand===5||brand===3;
  rect(0,y,W,144,'#121927');rect(0,y+35,W,100,tint(y+35,H,shutter?'#1b2433':'#ffe3a3',shutter?'#354658':'#ac7248','#29242c'));
@@ -1372,8 +1400,8 @@ function roofs19(info){
     let l=j/bands,r=(j+1)/bands,X=a+dx*l,Z=b+dz*l,X2=a+dx*r,Z2=b+dz*r;
     queue((X+X2)/2,(Z+Z2)/2,L/(2*bands),()=>{
      if(L<1.4||far&&L<4){panel3('#24344a',X,Z,X2,Z2,0,H);return}
-     let rows=levels>10?10:levels>6?7:levels>3?5:max(1,levels-1);
-     let tex=surfaceArt18(id%18,rows);
+     let rows=net18.detail?.update?min(10,max(0,levels-1)):levels>10?10:levels>6?7:levels>3?5:max(1,levels-1);
+     let tex=surfaceArt18(block.use?id%4:id%18,rows,block.use);
      if(far||H<42)facade18(X,Z,X2,Z2,H,tex,shade);
      else{
       // Split tall facades at the podium so shop floors retain a street scale.
@@ -1395,7 +1423,24 @@ function markings19(e,A,strip,l,r){
   if(!e.one&&i===e.fw){strip(e.major?'#eea743':'#ebe8d7',l,r,y-.08,y+.08);continue}
   for(let t=l;t<r;t+=7)strip('#dae1ea',t,min(t+3,r),y-.066,y+.066)
  }
- if(e.one&&r-l>10){
+ if((e.turn||e.rev)&&r-l>5){
+  for(let side of [1,-1]){
+   let mask=side>0?e.turn:e.rev;
+   if(!mask||mask.length!==(side>0?e.fw:e.bw))continue;
+   for(let i=0;i<mask.length;i++){
+    let bits=Number(mask[i]);if(!bits)continue;
+    let center=side*(-e.w+(i+.5)*span),t=side>0?r-2.7:l+2.7;
+    let at=(u,v)=>A(t+side*u,center+side*v,.026);
+    let arrow=(...points)=>shape('#f0f3ed',points.map(([u,v])=>at(u,v)));
+    arrow([-1.8,-.105],[.48,-.105],[.48,.105],[-1.8,.105]);
+    if(bits&2)arrow([1.75,0],[.27,-.43],[.46,0],[.27,.43]);
+    for(let d of [-1,1])if(bits&(d<0?1:4)){
+     arrow([-.15,0],[.28,.63*d],[.50,.58*d],[.09,0]);
+     arrow([.58,1.07*d],[-.13,.48*d],[.77,.33*d])
+    }
+   }
+  }
+ }else if(e.one&&r-l>10){
   const col='#edf5f5cf';
   for(let t=l+5;t<r-3;t+=36){
    for(let i=0;i<e.lanes;i++){
@@ -1426,8 +1471,10 @@ function network18(){
   strip(e.freeway?'#273442':'#2b333f',-.35,len+.35,-r,r);
   let left=a.links.length>2?min(7,len*.49):0,right=len-(b.links.length>2?min(7,len*.49):0);
   if(e.lanes){
-   if(a.signal)left=Math.min(len,signalPlan18(a).line);
-   if(b.signal)right=Math.max(0,len-signalPlan18(b).line)
+   if(a.signal)left=Math.min(len,line20(a,e));
+   if(b.signal)right=Math.max(0,len-line20(b,e));
+   if(a.cross)left=max(1.7,left);
+   if(b.cross)right=min(right,len-1.7)
   }
   if(right-left>.1){
    if(e.lanes)markings19(e,A,strip,left,right);
@@ -1450,7 +1497,7 @@ function network18(){
   }
  }
  function paintStop18(q,e){
-  let stop=signalPlan18(q).line,node=q,pos=0;
+  let stop=line20(q,e),node=q,pos=0;
   // Walk outward through geometry vertices so a tile seam cannot erase a stop line.
   for(let i=0;i<35&&pos<stop;i++){
    let sign=e.a===node?1:-1,U=e.u*sign,V=e.v*sign,r=e.w;
@@ -1460,7 +1507,7 @@ function network18(){
     face(color,at(s,l),at(t,l),at(t,h),at(s,h))
    }
    stripe(stop-.43,stop,e.one||e.lanes===1?-r+.29:e.lanes?r-(node===e.a?e.bw:e.fw)*2*r/e.lanes:0,r-.29,'#fafaf4');
-   if(pos+e.len>=stop-3)for(let j=-r+.6;j<r-.24;j+=.9)stripe(stop-3,stop-1.12,j-.235,j+.235,'#dbe0df');
+   if(!net18.detail?.update&&pos+e.len>=stop-3)for(let j=-r+.6;j<r-.24;j+=.9)stripe(stop-3,stop-1.12,j-.235,j+.235,'#dbe0df');
    pos+=e.len;node=other18(e,node);
    if(node.links.length!==2)break;
    e=node.links.find(b=>b!==e);if(!e)break
@@ -1477,7 +1524,7 @@ function network18(){
   if(!best){
    let score=.64;
    for(let e of q.links){
-    if(q.osm&&!incoming19(e,q))continue;
+    if(q.osm&&!junction18(e,q))continue;
     let t=(e.b===q?1:-1)*(e.u*S+e.v*C);
     if(t>score){best=e;score=t}
    }
@@ -1491,7 +1538,7 @@ function network18(){
    let off=best.w+.6,px=q.x+u*ahead-v*off,pz=q.z+v*ahead+u*off;
    let base=nearest18(net18,px,pz);
    if(base&&base.d<base.e.w){
-    px=q.x-u*(plan.line+.65)-v*off;pz=q.z-v*(plan.line+.65)+u*off
+    px=q.x-u*(line20(q,best)+.65)-v*off;pz=q.z-v*(line20(q,best)+.65)+u*off
    }
    line3('#66717d',.145,P(px,0,pz),P(px,5.4,pz),P(x,5.4,z),P(x,5.2,z));
    line3('#bcc3cb',.043,P(px-v*.048,.2,pz+u*.048),P(px-v*.048,5.34,pz+u*.048));
@@ -1510,6 +1557,30 @@ function network18(){
  for(let q of joints){
   if(Math.hypot(q.x-n.x,q.z-n.z)>123||!signalPlan18(q))continue;
   for(let e of q.links)if(junction18(e,q))paintStop18(q,e)
+ }
+ if(net18.detail?.update)for(let q of joints){
+  if((!q.cross&&!q.stop)||Math.hypot(q.x-n.x,q.z-n.z)>100)continue;
+  let e=q.links.reduce((a,b)=>a.w>=b.w?a:b);
+  if(q.cross){
+   let at=(t,l)=>P(q.x+e.u*t+e.v*l,.03,q.z+e.v*t-e.u*l);
+   for(let j=-e.w+.53;j<e.w-.24;j+=.91)face('#d9dce0',at(-1.48,j-.22),at(1.48,j-.22),at(1.48,j+.22),at(-1.48,j+.22));
+  }
+  if(q.stop)for(let a of q.links){
+   if(!stop20(q,a))continue;
+   let d=a.b===q?1:-1,u=a.u*d,v=a.v*d;
+   let at=(t,l)=>P(q.x+u*t+v*l,.03,q.z+v*t-u*l),lo=-a.w+.18,hi=a.one||a.lanes===1?a.w-.18:lo+2*a.w*(d>0?a.fw:a.bw)/a.lanes-.18;
+   face('#faf9ed',at(-.6,lo),at(-.22,lo),at(-.22,hi),at(-.6,hi));
+   let x=q.x-v*(a.w+.54),z=q.z+u*(a.w+.54);
+   queue(x,z,2.8,()=>{
+    let p=pointAt(x,2.54,z);if(p[3]<1)return;
+    line3('#9ba6ac',.09,P(x,0,z),P(x,2.6,z));
+    let k=p[2]*.47,X=p[0],Y=p[1];
+    for(let [size,col] of [[1,'#f3f3ef'],[.89,u*S+v*C>0?'#cf2539':'#565f69']]){
+     pen.beginPath();pen.moveTo(X-k*size,Y-k*.73*size);pen.lineTo(X+k*size,Y-k*.73*size);pen.lineTo(X,Y+k*size);pen.closePath();pen.fillStyle=col;pen.fill()
+    }
+    if(k>9&&u*S+v*C>0){pen.fillStyle='#fff';pen.textAlign='center';pen.font='bold '+k*.39+'px sans-serif';pen.fillText('止まれ',X,Y-.12*k)}
+   })
+  }
  }
  if(!n.mirror){
   if(net18.detail)roofs19(net18.detail);else{
@@ -2361,11 +2432,12 @@ world3={render,preview}
 
 'use strict';
 const query=new URLSearchParams(embedded16?'?v=16':location.search);
-const DETAIL=!embedded16&&(!query.get('v')||query.get('v')==='19');
+const CITY20=!embedded16&&(!query.get('v')||query.get('v')==='20');
+const DETAIL=CITY20||!embedded16&&query.get('v')==='19';
 const REAL=DETAIL||!embedded16&&query.get('v')==='18';
 const JP=REAL||!embedded16&&query.get('v')==='17';
 const V=/^([2-9]|1[0123456])$/.test(query.get('v'))?+query.get('v'):16;
-const archive=['','初代・90秒の深夜営業','停車位置の予測メーター','連続停車コンボ','雨と雪の運転','車庫と車種選択','エリア別の営業ルート','乗客AIとVIP送迎','運転実績と限定カラー','日替わりチャレンジ','対戦リンクと売上レース','3Dナイトドライブ','交差点とルート選択','フリーハンドルと自由走行','交通・取締りと車両強化','追跡と自由営業','湾岸線・6速MTとスマホ操作','日本一周・47都道府県','実地図ドライブ・日本全国','詳細地図・建物と交通規制'];
+const archive=['','初代・90秒の深夜営業','停車位置の予測メーター','連続停車コンボ','雨と雪の運転','車庫と車種選択','エリア別の営業ルート','乗客AIとVIP送迎','運転実績と限定カラー','日替わりチャレンジ','対戦リンクと売上レース','3Dナイトドライブ','交差点とルート選択','フリーハンドルと自由走行','交通・取締りと車両強化','追跡と自由営業','湾岸線・6速MTとスマホ操作','日本一周・47都道府県','実地図ドライブ・日本全国','詳細地図・建物と交通規制','交差点・横断歩道と進行方向'];
 const cars=[
  ['シティセダン','バランス型',6,9,21],
  ['スプリンター','加速重視',7.7,8.4,23],
@@ -2589,14 +2661,18 @@ function lanes19(ow,count,f,b,rank,width){
  w=Math.max(w,4.2);
  return {one:!!ow,lanes:count,laneKnown:!!explicit,fw,bw:ow?0:count===1?1:count-fw,w:w/2}
 }
-function district19(net,data){
+function district19(net,data,extra=null){
+ if(extra&&extra.size.join()!==[data.points.length,data.roads.length,data.blocks.length].join())extra=null;
+ let props=new Map(extra?.roads.map(([k,speed,back,turn,rev,layer])=>[k,{speed,back,turn,rev,layer}]));
+ let types=new Map(extra?.blocks),way=-1,building=-1;
  let {id}=net.pin,center=places17[id],[cx,cz]=net.xy([center.lon,center.lat]),rect=extent19(id);
  let [x0,z0]=net.xy([rect.west,rect.south]),[x1,z1]=net.xy([rect.east,rect.north]);
  let sx=Math.cos(net.pin.lat*D18)/Math.cos(center.lat*D18)/10;
  let nodes=data.points.map(([x,z,signal],i)=>({x:cx+x*sx,z:cz+z/10,key:'o'+i,signal,osm:true,links:[]}));
  let info=net.detail={blocks:new Map(),count:0,heights:0,signals:0,lanes:0,one:0,ways:0,date:data.date.slice(0,10),x0,x1,z0,z1};
  for(let [rank,ow,lanes,fw,bw,width,name,...path] of data.roads){
-  let prop=lanes19(ow,lanes,fw,bw,rank,width/10);
+  way++;
+  let prop={...lanes19(ow,lanes,fw,bw,rank,width/10),way,...props.get(way)};
   if(ow===-1)path.reverse();
   let used=false;
   for(let i=1;i<path.length;i++){
@@ -2616,7 +2692,9 @@ function district19(net,data){
   if(used){info.ways++;if(ow)info.one++;if(prop.laneKnown)info.lanes++}
  }
  for(let q of net.nodes.values())if(q.signal)info.signals++;
+ if(extra)install20(net,nodes,extra);
  for(let [height,levels,...xy] of data.blocks){
+  building++;
   let pts=[],lo=Infinity,hi=-Infinity,bottom=Infinity,top=-Infinity,area=0;
   for(let i=0;i<xy.length;i+=2){
    let x=cx+xy[i]*sx,z=cz+xy[i+1]/10;
@@ -2626,7 +2704,7 @@ function district19(net,data){
   if(Math.abs(area)<6||hi-lo>700||top-bottom>700)continue;
   if(area<0)pts.reverse();
   let size=Math.abs(area)*.5,estimate=size<100?2:size<300?3:size<850?5:8;
-  let item={pts,lo,hi,bottom,top,h:height?height/10:(levels||estimate)*3.15,
+  let item={use:types.get(building)||0,pts,lo,hi,bottom,top,h:height?height/10:(levels||estimate)*3.15,
    levels:levels||(height?Math.max(1,Math.round(height/32)):estimate),id:Math.abs(Math.round(lo*11+top*97))};
   index19(info.blocks,item,lo,bottom,hi,top);info.count++;if(height||levels)info.heights++
  }
@@ -2635,22 +2713,108 @@ function district19(net,data){
 async function load19(net){
  let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
  try{
-  let r=await fetch(areaFile19(net.pin.id),{signal:controller.signal,credentials:'omit'});
+  const opt={signal:controller.signal,credentials:'omit'};
+  const add=CITY20?fetch('city20.json',opt).then(r=>r.ok?r.json():null).then(d=>d?.[net.pin.id]).catch(()=>null):null;
+  let r=await fetch(areaFile19(net.pin.id),opt);
   if(!r.ok)throw Error('area');
   let data=(await r.json())[net.pin.id];if(net!==net18)return;
   if(!data||!data.roads.length)throw Error('roads');
-  district19(net,data)
+  let extra=await add;if(net!==net18)return;
+  district19(net,data,extra)
  }finally{clearTimeout(timer)}
 }
 function edgeRoom19(n){
  let p=net18.detail;return Math.min(n.x-p.x0,p.x1-n.x,n.z-p.z0,p.z1-n.z)
 }
+function limit20(e,sign){return (sign===1?e.speed:e.back)||0}
+function turn20(q,from,to){
+ if(!legal19(to,q))return false;
+ if(!q.rules||!from)return true;
+ let only=false,allowed=false;
+ for(let [src,dst,type] of q.rules){
+  if(src!==from.way)continue;
+  if(type===1){only=true;if(to.way===dst)allowed=true}
+  else if(type===2?from===to:to.way===dst)return false
+ }
+ return !only||allowed
+}
+function stop20(q,e){
+ return q.stop&&(!e.one||e.b===q)&&(q.stop===1||((q.stop===2)!==e.reverse)===(q===e.b))
+}
+function install20(net,nodes,extra){
+ let info=net.detail,active=nodes.filter(q=>q.links.length);
+ Object.assign(info,{update:extra.date.slice(0,10),cross:0,stops:0,rules:0,speeds:0,arrows:0,groups:0});
+ let counted=new Set();
+ for(let e of net.edges.values()){
+  if(counted.has(e.way))continue;
+  counted.add(e.way);
+  if(e.speed||!e.one&&e.back)info.speeds++;
+  if(e.turn||e.rev)info.arrows++
+ }
+ for(let [id,kind] of extra.nodes){
+  let q=nodes[id];if(!q?.links.length)continue;
+  if(kind===4){q.cross=true;info.cross++}
+  else if(!q.signal){q.stop=kind;if(q.links.some(e=>stop20(q,e)))info.stops++;else q.stop=0}
+ }
+ for(let [id,a,b,type] of extra.rules){
+  let q=nodes[id];if(!q?.links.some(e=>e.way===a&&(!e.one||e.b===q))||!q.links.some(e=>e.way===b&&legal19(e,q)))continue;
+  (q.rules??=[]).push([a,b,type]);info.rules++
+ }
+ // Signals connected by short roads through the same intersection use a shared clock.
+ for(let q of active){
+  if(!q.signal||q.group)continue;
+  let members=[q],stack=[[q,0,[]]],seen=new Map(),inside=new Set();
+  while(stack.length){
+   let [a,d,path]=stack.pop();if((seen.get(a)??Infinity)<=d)continue;
+   seen.set(a,d);
+   if(a!==q&&a.signal){
+    if(a.group)continue;
+    if(!members.includes(a))members.push(a);
+    for(let e of path)inside.add(e)
+   }
+   for(let e of a.links){
+    let b=other18(e,a);
+    if(d+e.len>33||path.includes(e)||b.group||b.stop)continue;
+    if(Math.hypot(q.x-b.x,q.z-b.z)>31)continue;
+    stack.push([b,d+e.len,[...path,e]])
+   }
+  }
+  if(members.length<2)continue;
+  let arms=members.flatMap(a=>a.links.filter(e=>!inside.has(e)&&incoming19(e,a)));
+  if(!arms.length)continue;
+  let main=arms.reduce((a,b)=>a.w>=b.w?a:b),group={origin:q,main,inside,members};
+  for(let a of members)a.group=group;
+  info.groups++
+ }
+ // Use the near edge of the first mapped crossing on each inbound arm.
+ for(let q of active){
+  if(!q.signal)continue;
+  for(let e of q.links){
+   if(!junction18(e,q))continue;
+   let a=q,arm=e,d=0;
+   for(let i=0;i<35;i++){
+    d+=arm.len;if(d>Math.max(17,plan19(q).line+7))break;
+    let b=other18(arm,a);
+    if(b.cross){
+     (q.lines??=new Map()).set(e,d+2.6);break
+    }
+    if(b.links.length!==2||b.signal||b.stop)break;
+    let next=b.links.find(f=>f!==arm);
+    if(!next||!legal19(next,other18(next,b))||Math.abs(next.u*arm.u+next.v*arm.v)<.8)break;
+    a=b;arm=next
+   }
+  }
+ }
+}
 function legal19(e,q){return !e.one||q===e.a}
 function incoming19(e,q){return (!e.one||q===e.b)&&(!q.signal||q.signal===1||((q.signal===2)!==e.reverse)===(q===e.b))}
+function line20(q,e){
+ return q.lines?.get(e)??signalPlan18(q).line
+}
 function plan19(q){
  if(!q.signal||!q.links.length)return null;
  if(q.plan)return q.plan;
- let main=q.links.reduce((a,b)=>a.w>=b.w?a:b),radius=Math.max(...q.links.map(e=>e.w));
+ let main=q.group?.main||q.links.reduce((a,b)=>a.w>=b.w?a:b),radius=Math.max(...q.links.map(e=>e.w));
  return q.plan={main,radius,line:q.links.length>2?radius+3.5:3.9,axis:e=>+(Math.abs(e.u*main.u+e.v*main.v)<.72)}
 }
 
@@ -2719,15 +2883,34 @@ function connected19(e){
  }
  return e.reach=seen.size>=18&&long>=6
 }
-function nearest18(net,x,z,r=0,prev=null,spawn=false){
+function nearest18(net,x,z,r=0,prev=null,spawn=false,yaw=null){
+ // Preserve the occupied lane, including the outer lanes of wide roads next to slip roads.
+ if(net.detail?.update&&prev&&!spawn&&!r){
+  let t=(x-prev.a.x)*prev.u+(z-prev.a.z)*prev.v;
+  if(t>=0&&t<=prev.len){
+   let X=prev.a.x+prev.u*t,Z=prev.a.z+prev.v*t,d=Math.hypot(x-X,z-Z);
+   if(d<=prev.w-.52&&(yaw==null||Math.abs(Math.sin(yaw)*prev.u+Math.cos(yaw)*prev.v)>.91))
+    return {e:prev,x:X,z:Z,t,d}
+  }
+ }
  let best=null,cost=Infinity;
  let list=r?nearby18(net,x,z,r):net.cells.get(Math.floor(x/40)+','+Math.floor(z/40));
  if(!list)return null;
  for(let e of list){
-  if(prev&&prev.freeway!==e.freeway&&(!net.detail||!(prev.a===e.b||prev.a===e.a||prev.b===e.b||prev.b===e.a)))continue;
+  if(prev&&(prev.freeway!==e.freeway||(prev.layer||0)!==(e.layer||0))&&(!net.detail||!(prev.a===e.b||prev.a===e.a||prev.b===e.b||prev.b===e.a)))continue;
   let t=clamp13((x-e.a.x)*e.u+(z-e.a.z)*e.v,0,e.len);
   let X=e.a.x+e.u*t,Z=e.a.z+e.v*t,d=Math.hypot(x-X,z-Z);
   let score=net.detail?d-(spawn?0:Math.min(3,e.w*.65))+(spawn?((e.major?0:9)+(e.freeway?320:0)+Math.max(0,13-e.len)*1.5+(!e.b.links.some(b=>b!==e&&legal19(b,e.b))?40:0)):0):d-(spawn?0:e.w*.9)+(spawn?((e.major?0:25)+(e.freeway?100:0)+Math.max(0,16-e.len)*2):0);
+  if(net.detail?.update&&prev&&!spawn){
+   if(d>e.w-.52)score+=15;
+   else{
+    score=d/e.w;
+    let projection=(x-e.a.x)*e.u+(z-e.a.z)*e.v;
+    score+=Math.min(2,Math.abs(t-projection)*.5);
+    if(yaw!=null)score+=2*(1-Math.abs(Math.sin(yaw)*e.u+Math.cos(yaw)*e.v));
+    if(e===prev)score-=.07
+   }
+  }
   if(net.detail&&spawn&&score<cost){if(X<net.detail.x0+5||X>net.detail.x1-5||Z<net.detail.z0+5||Z>net.detail.z1-5)continue;if(!connected19(e))score+=500}
   if(score<cost){best={e,x:X,z:Z,t,d};cost=score}
  }
@@ -2816,33 +2999,52 @@ async function start18(free){
 
 function other18(e,a){return e.a===a?e.b:e.a}
 function route18(n,dest){
- let q=nearest18(net18,n.x,n.z,0,n.road);if(!q)return [];
+ let q=nearest18(net18,n.x,n.z,0,n.road,false,n.yaw);if(!q)return [];
+ // The arrival edge is part of the state at restricted junctions.
  let seen=new Set(),queue=[],best=new Map(),out=[];
- function push(a,d,path){
-  if(best.has(a)&&best.get(a)<=d)return;
-  best.set(a,d);queue.push({a,d,path})
+ function push(a,d,prev,from){
+  const key=a.rules?a.key+'@'+from.key:a.key;
+  if((best.get(key)??Infinity)<=d)return;
+  best.set(key,d);
+  let i=queue.length,item={a,d,prev,from,key};
+  while(i){let p=(i-1)>>1;if(queue[p].d<=d)break;queue[i]=queue[p];i=p}
+  queue[i]=item
  }
- if(!q.e.one)push(q.e.a,q.t,[]);push(q.e.b,q.e.len-q.t,[]);
+ function pop(){
+  let first=queue[0],last=queue.pop();
+  if(queue.length){
+   let i=0;while(i*2+1<queue.length){
+    let k=i*2+1;if(k+1<queue.length&&queue[k+1].d<queue[k].d)k++;
+    if(last.d<=queue[k].d)break;
+    queue[i]=queue[k];i=k
+   }
+   queue[i]=last
+  }
+  return first
+ }
+ if(!q.e.one)push(q.e.a,q.t,null,q.e);push(q.e.b,q.e.len-q.t,null,q.e);
  if(dest&&dest.edge===q.e&&(!q.e.one||(dest[0]-n.x)*q.e.u+(dest[1]-n.z)*q.e.v>=-.15))return [[n.x,n.z],dest];
- while(queue.length&&seen.size<4000){
-  queue.sort((a,b)=>b.d-a.d);
-  let {a,d,path}=queue.pop();if(seen.has(a))continue;seen.add(a);
+ while(queue.length&&seen.size<8000){
+  let item=pop(),{a,d,from,key}=item;if(seen.has(key))continue;seen.add(key);
   if(!dest&&d>660)break;
   if(net18.detail&&edgeRoom19(a)<1)continue;
-  let chain=dest?[...path,[a.x,a.z]]:null;
   for(let e of a.links){
-   if(!legal19(e,a))continue;
-   if(dest&&e===dest.edge)return [[n.x,n.z],...chain,dest];
-   let b=other18(e,a);if(seen.has(b))continue;
+   if(!turn20(a,from,e)||e===from&&a.links.length>1)continue;
+   if(dest&&e===dest.edge){
+    let chain=[dest];
+    for(let p=item;p;p=p.prev)chain.push([p.a.x,p.a.z]);
+    chain.push([n.x,n.z]);return chain.reverse()
+   }
+   let b=other18(e,a);
    if(!dest&&d>28&&e.len>11&&!n.served.has(e.key)&&e!==n.lastStop?.edge&&(!net18.detail||connected19(e))){
     let m=position18(e,e.len/2,e.a===a?1:-1,e.lanes?Math.max(0,e.w-1.48):e.w*.52);
-    if(net18.detail&&edgeRoom19(m)<10){push(b,d+e.len,chain);continue}
+    if(net18.detail&&edgeRoom19(m)<10){push(b,d+e.len,item,e);continue}
     let dist=d+e.len/2,behind=(m.x-n.x)*Math.sin(n.yaw)+(m.z-n.z)*Math.cos(n.yaw)<-4;
     let t=[m.x,m.z,0,dist>300?2:dist>140?1:0,e.key];
     t.edge=e;t.yaw=m.yaw;t.tripDist=dist;t.score=dist+(behind?100:0);
     out.push(t)
    }
-   push(b,d+e.len,chain)
+   push(b,d+e.len,item,e)
   }
  }
  if(dest)return [];
@@ -2897,7 +3099,7 @@ function signalPlan18(q){
  return q.plan={main,radius,line:radius+3.5,axis:e=>+(Math.abs(e.u*main.u+e.v*main.v)<.78)}
 }
 function junction18(e,q){
- if(q.osm)return !!plan19(q)&&!!e&&incoming19(e,q);
+ if(q.osm)return !!plan19(q)&&!!e&&!q.group?.inside.has(e)&&incoming19(e,q);
  let c=signalPlan18(q);if(!c||!e||e.freeway)return false;
  // A short median link is not a second stop point.
  for(let b of q.links){
@@ -2907,16 +3109,17 @@ function junction18(e,q){
  }
  return true
 }
-function green18(q,e,time){return phase14(q.x,q.z,signalPlan18(q).axis(e),time)}
-function approach18(e,t,sign,time,front=2.23){
+function green18(q,e,time){let center=q.group?.origin||q;return phase14(center.x,center.z,signalPlan18(q).axis(e),time)}
+function approach18(e,t,sign,time,front=2.23,includeStop=false,cleared=null){
  let a=sign>0?e.b:e.a,d=sign>0?e.len-t:t;
  for(let i=0;i<35&&d<110;i++){
-  if(junction18(e,a))return {q:a,arm:e,dist:d-signalPlan18(a).line-front,...green18(a,e,time)};
+  if(includeStop&&stop20(a,e)&&cleared!==a)return {q:a,arm:e,dist:d-front-.6,stop:true,lamp:2};
+  if(junction18(e,a))return {q:a,arm:e,dist:d-line20(a,e)-front,...green18(a,e,time)};
   if(a.osm){
    // Pass unsignalled side streets only when the main carriageway continues ahead.
    let u=e.u*(e.b===a?1:-1),v=e.v*(e.b===a?1:-1),candidate=null,score=.72;
    for(let b of a.links){
-    if(b===e||!legal19(b,a))continue;
+    if(b===e||!turn20(a,e,b))continue;
     let s=(b.a===a?1:-1)*(u*b.u+v*b.v);
     if(s>score){candidate=b;score=s}
    }
@@ -2930,11 +3133,11 @@ function approach18(e,t,sign,time,front=2.23){
  }
  return null
 }
-function next18(n){
- let p=nearest18(net18,n.x,n.z,0,n.road);if(!p)return null;
+function next18(n,includeStop=false){
+ let p=nearest18(net18,n.x,n.z,0,n.road,false,n.yaw);if(!p)return null;
  let e=p.e,dot=Math.sin(n.yaw)*e.u+Math.cos(n.yaw)*e.v;
  if(Math.abs(dot)<.48)return null;
- return approach18(e,p.t,dot>=0?1:-1,n.clock,vehicle===2?2.32:2.24)
+ return approach18(e,p.t,dot>=0?1:-1,n.clock,vehicle===2?2.32:2.24,includeStop)
 }
 function spawnCars18(n){
  n.traffic=n.traffic.filter(a=>Math.hypot(a.x-n.x,a.z-n.z)<220&&(!net18.detail||!a.stuck19||n.clock-a.stuck19<6||Math.hypot(a.x-n.x,a.z-n.z)<35));
@@ -2958,20 +3161,25 @@ function traffic18(n,dt){
  dt=n.tickAI;n.tickAI=0;
  for(let a of n.traffic){
   let e=a.e,q=a.sign>0?e.b:e.a,d=a.sign>0?e.len-a.t:a.t;
-  let lamp=approach18(e,a.t,a.sign,n.clock,2.04),room=lamp?lamp.dist:Infinity;
+  if(a.cleared&&Math.hypot(a.x-a.cleared.x,a.z-a.cleared.z)>9)a.cleared=null;
+  let lamp=approach18(e,a.t,a.sign,n.clock,2.04,true,a.cleared),room=lamp?lamp.dist:Infinity;
   let blocking=lamp&&room>=-.02&&(lamp.lamp===2||lamp.lamp===1&&room>a.v*a.v/10+.4);
+  if(lamp?.stop&&room>=-.02&&room<.55&&a.v<.2){
+   a.hold=(a.hold||0)+dt;
+   if(a.hold>.95){a.cleared=lamp.q;a.hold=0}
+  }else a.hold=0;
   let avoid=b=>{
-   if(a===b||a.deck!==b.deck)return false;
+   if(a===b||a.deck!==b.deck||(a.e?.layer||0)!==((b.e||b.road)?.layer||0))return false;
    let x=b.x-a.x,z=b.z-a.z,u=Math.sin(a.yaw),v=Math.cos(a.yaw),front=x*u+z*v;
    return front>0&&front<7&&Math.abs(x*v-z*u)<2.1
   };
   let stop=avoid(n)||n.traffic.some(avoid);
   let limit=blocking?Math.sqrt(Math.max(0,9*(room-.25))):Infinity;
   a.braking=stop||a.v>limit||limit<.1;
-  a.v=stop?0:Math.min(a.top,a.v+2.4*dt,limit);
+  a.v=stop?0:Math.min(a.top,(limit20(e,a.sign)||130)/3.6,a.v+2.4*dt,limit);
   let ds=blocking?Math.max(0,Math.min(a.v*dt,room-.25)):a.v*dt;
   if(ds>=d){
-   let list=q.links.filter(b=>b!==e&&legal19(b,q));
+   let list=q.links.filter(b=>b!==e&&turn20(q,e,b));
    if(!list.length){a.v=0;a.braking=true;a.stuck19??=n.clock;continue}
    list.sort((b,c)=>((c.a===q?1:-1)*(c.u*e.u+c.v*e.v)-(b.a===q?1:-1)*(b.u*e.u+b.v*e.v))*a.sign);
    a.e=list[0];a.sign=a.e.a===q?1:-1;a.t=a.sign>0?0:a.e.len;
@@ -2982,7 +3190,7 @@ function traffic18(n,dt){
 function offense18(n,x,z,yaw,ds){
  if(Math.abs(ds)<1e-7)return -1;
  for(let a of n.traffic){
-  if(a.deck!==n.deck||Math.hypot(a.x-x,a.z-z)>4.95)continue;
+  if(a.deck!==n.deck||(a.e?.layer||0)!==(n.road?.layer||0)||Math.hypot(a.x-x,a.z-z)>4.95)continue;
   let dx=a.x-x,dz=a.z-z,cs=Math.cos(a.yaw),sn=Math.sin(a.yaw);
   if(overlap14(0,0,yaw-a.yaw,{h:0,x:dx*cs-dz*sn,z:dx*sn+dz*cs})&&Math.hypot(dx,dz)<Math.hypot(a.x-n.x,a.z-n.z)){n.hitCar=a;return 1}
  }
@@ -3022,6 +3230,7 @@ function mini18(){
     let [x,y]=pt((e.a.x+e.b.x)/2,(e.a.z+e.b.z)/2),u=e.u*C-e.v*S,v=-e.u*S-e.v*C;
     c.fillStyle='#c2f6ff';c.beginPath();c.moveTo(x+4*u,y+4*v);c.lineTo(x-3*u-2.6*v,y-3*v+2.6*u);c.lineTo(x-3*u+2.6*v,y-3*v-2.6*u);c.fill()
    }
+   for(let q of [e.a,e.b])if(q.stop&&!seen.has(q)){seen.add(q);dot(q.x,q.z,'#fff',3.8);dot(q.x,q.z,'#f23e43',2.8)}
    for(let q of [e.a,e.b])if(q.signal&&!seen.has(q)){seen.add(q);dot(q.x,q.z,'#0c1523',4);dot(q.x,q.z,'#ffca78',2.45)}
   }
  }
@@ -3038,6 +3247,9 @@ function mini18(){
 }
 function hud18(n){
  let name=mapName18(net18.pin),label=n.road.kind.slice(0,11);
+ let speed=limit20(n.road,n.road.one||n.road.u*Math.sin(n.yaw)+n.road.v*Math.cos(n.yaw)>=0?1:-1);
+ show('limit20',!!speed);
+ if(speed){put('limit20',String(speed));$('limit20').dataset.fast=g.v*3.6>speed?'1':'0'}
  put('dest',g.free?name+'　／　'+label:g.riding?'送迎中　'+Math.ceil(n.remaining)+' m':'空車　／　'+label);
  let guide=n.guide,aim=guide.find(q=>Math.hypot(q[0]-n.x,q[1]-n.z)>10)||n.target;
  let a=aim?angle18(Math.atan2(aim[0]-n.x,aim[1]-n.z),n.yaw):0;
@@ -3047,9 +3259,14 @@ function hud18(n){
  put('wish',g.riding?requests[g.ask][0]:g.free?lat.toFixed(5)+' N　'+lon.toFixed(5)+' E':n.target?'黄色い枠で停車':'お客さんを探そう');
  put('lineInfo',net18.detail?((n.road.one?'一方通行　':'')+(n.road.laneKnown?'':'推定')+n.road.lanes+'車線'):name+'　'+skies[weather]);
  if(!n.ticket){
-  let l=n.light=next18(n);show('signal14',!!l&&l.dist>=-.1);
-  if(l){$('signal14').dataset.lamp=l.lamp;put('lamp14',['青','黄','赤'][l.lamp]+'　'+Math.max(0,Math.ceil(l.dist))+' m');put('secs14',Math.ceil(l.secs)+'秒')}
+  n.light=next18(n);
+  let l=net18.detail?.stops?next18(n,true):n.light;
+  if(l?.stop&&l.dist<-.1)l=n.light;
+  show('signal14',!!l&&l.dist>=-.1);
+  if(l?.stop){$('signal14').dataset.lamp=3;put('lamp14','止まれ　'+Math.max(0,Math.ceil(l.dist))+' m')}
+  else if(l){$('signal14').dataset.lamp=l.lamp;put('lamp14',['青','黄','赤'][l.lamp]+'　'+Math.max(0,Math.ceil(l.dist))+' m');put('secs14',Math.ceil(l.secs)+'秒')}
   if(net18.detail&&!n.chase&&n.clock<n.reverseNotice)put('notice','一方通行　後退または復帰');
+  else if(!n.chase&&n.clock<n.turnNotice)put('notice','交差点の進行方向を確認');
   else if(net18.detail&&!n.chase&&edgeRoom19(n)<45)put('notice','詳細エリアの端　引き返してください');
   else if(!n.chase&&n.warning)put('notice','道路の端です　後退または復帰')
  }
@@ -3154,8 +3371,8 @@ button('営業開始',start,'gold');button('タイトルへ',closePanel,'plain')
 }
 function versions(){if(embedded16)return;
 dialog('バージョン選択');
-for(let i=19;i>=1;i--){
-let a=document.createElement('a');a.href=i===1?'v1.html':'?v='+i;a.className='edition'+(i===(DETAIL?19:REAL?18:JP?17:V)?' chosen':'');
+for(let i=20;i>=1;i--){
+let a=document.createElement('a');a.href=i===1?'v1.html':'?v='+i;a.className='edition'+(i===(CITY20?20:DETAIL?19:REAL?18:JP?17:V)?' chosen':'');
 a.innerHTML='<strong>v'+i+'</strong>'+archive[i];$('content').append(a)
 }button('閉じる',closePanel,'plain')
 }
@@ -3506,9 +3723,9 @@ function witness17(n){
 function unit18(n,witness=null){
  let best=null,length=85;
  for(let a of n.traffic){
-  if(!a.patrol||a.deck!==n.deck||witness&&a!==witness||Math.hypot(a.x-n.x,a.z-n.z)>=55)continue;
+  if(!a.patrol||a.deck!==n.deck||(a.e?.layer||0)!==(n.road?.layer||0)||witness&&a!==witness||Math.hypot(a.x-n.x,a.z-n.z)>=55)continue;
   let dest=[n.x,n.z];dest.edge=n.road;
-  let route=route18({x:a.x,z:a.z,road:a.e},dest);
+  let route=route18({x:a.x,z:a.z,road:a.e,yaw:a.yaw},dest);
   if(route.length<2)continue;
   let distance=route.slice(1).reduce((s,p,i)=>s+hyp13(p,route[i]),0);
   if(distance<length){length=distance;best={a,path:route.slice(1).map(p=>({x:p[0],z:p[1]}))}}
@@ -3632,7 +3849,7 @@ function pause15(){
   let info=net18.detail,card=document.createElement('div');
   card.className='info19';
   let dataURL=areaFile19(net18.pin.id);
-  card.innerHTML='<strong>詳細地図　'+mapName18(net18.pin)+' ／ '+info.date+'</strong>建物 '+info.count.toLocaleString()+' 棟 ・ 信号地点 '+info.signals+' 件<br>道路 '+info.ways+' 件中　車線記録 '+info.lanes+' 件 ・ 一方通行 '+info.one+' 件<br>建物の高さ・階数の記録 '+info.heights.toLocaleString()+' 棟<br><a href="'+dataURL+'" download>加工データを取得（ODbL）</a>'+osmCredit19;
+  card.innerHTML='<strong>詳細地図　'+mapName18(net18.pin)+' ／ '+info.date+'</strong>建物 '+info.count.toLocaleString()+' 棟 ・ 信号地点 '+info.signals+' 件<br>道路 '+info.ways+' 件中　車線記録 '+info.lanes+' 件 ・ 一方通行 '+info.one+' 件<br>建物の高さ・階数の記録 '+info.heights.toLocaleString()+' 棟<br>'+(info.update?'横断歩道 '+info.cross+' 地点 ・ 一時停止 '+info.stops+' 地点<br>進行規制 '+info.rules+' 件 ・ 速度記録 '+info.speeds+' 件<br>連動信号 '+info.groups+' 組 ・ 車線矢印 '+info.arrows+' 件<br><a href="city20.json" download>追加データ（ODbL）</a>　':CITY20?'追加データ未取得 ・ 基本地図で走行中<br>':'')+'<a href="'+dataURL+'" download>加工データを取得（ODbL）</a>'+osmCredit19;
   $('content').append(card);
   msg('矢印は一方通行、橙色の点は信号。未登録の高さ・車線数は推定です。')
  }else if(DETAIL)msg('広域マップ ・ 道路は地理院データ、建物・信号・車線はゲーム用です。')
@@ -3644,7 +3861,7 @@ function pause15(){
  button(g.free?'走行を終える':'営業を終えて精算',g.free?home:()=>{n.chase=null;finish()},'plain')
 }
 function how15(){
- dialog('時間無制限の夜間営業',DETAIL?'<p>地図の緑枠内では、OpenStreetMapの建物外周、道路、車線、信号地点、一方通行を使います。矢印は一方通行、橙色の点は信号です。逆向きに入ったら後退か「復帰」で戻れます。</p><p>未登録の車線数・高さは推定。交差点の灯器の配置、周期、建物の外観はゲーム用です。時間指定・右左折禁止・立体交差等は未対応です。詳細エリア外の広域マップでは国土地理院の道路中心線とゲーム用の街並みを使います。実際の運転には使用できません。</p>'+osmCredit19+credit18:REAL?'<p>「実地図」で出発地点を選び、フリー走行か営業開始を押してください。地理院地図の道路中心線から走れる道を作ります。休憩中は現在地を地図で確認できます。</p><p>営業中は黄色い枠で停車して送迎。交差点の信号、交通、車線、建物はゲーム内の演出です。立体交差や一方通行、通行規制の再現には対応していません。実際のナビには使えません。</p>'+credit18:JP?'<p><b>1</b>タイトルの「全国マップ」で出発地を選択。最初の信号を直進して各地を巡ろう。高速では緑の標識、一般道では青の案内が目印。</p><p><b>2</b>左側通行で黄色い点のお客さんを探し、枠内に停車して乗降。ブレーキは停車後に押し直すとバック。</p><p><b>3</b>赤信号は巡回車が目撃すると数秒後に追跡。接触事故は即時通報。追跡中は乗降できません。</p>':'<p><b>1</b>片側2車線の街を走ってお客さんを探そう。近くにいると地図に黄色い点が出ます。黄色の枠で停車して乗車し、目的地へ送ると入金されます。</p><p><b>2</b>左右にハンドルをドラッグ。アクセルを離すと減速し、停車後にブレーキを押し直すとバックします。</p><p><b>3</b>違反するとパトカーが追跡。距離を55mまで広げると逃走成功。追いつかれると拘束されます。追跡中は乗降できません。</p>');
+ dialog('時間無制限の夜間営業',DETAIL?'<p>地図の緑枠内では、OpenStreetMapの建物外周、道路、車線、信号地点、一方通行を使います。矢印は一方通行、橙色の点は信号です。逆向きに入ったら後退か「復帰」で戻れます。</p><p>未登録の車線数・高さは推定。交差点の灯器の配置、周期、建物の外観はゲーム用です。'+(CITY20?'赤い丸は登録された速度上限です。進行規制は単一の交差点に紐づいた記録をナビと一般車に反映します。時間指定・複数交差点にまたがる規制・立体交差の高低差は未対応です。':'時間指定・右左折禁止・立体交差等は未対応です。')+'詳細エリア外の広域マップでは国土地理院の道路中心線とゲーム用の街並みを使います。実際の運転には使用できません。</p>'+osmCredit19+credit18:REAL?'<p>「実地図」で出発地点を選び、フリー走行か営業開始を押してください。地理院地図の道路中心線から走れる道を作ります。休憩中は現在地を地図で確認できます。</p><p>営業中は黄色い枠で停車して送迎。交差点の信号、交通、車線、建物はゲーム内の演出です。立体交差や一方通行、通行規制の再現には対応していません。実際のナビには使えません。</p>'+credit18:JP?'<p><b>1</b>タイトルの「全国マップ」で出発地を選択。最初の信号を直進して各地を巡ろう。高速では緑の標識、一般道では青の案内が目印。</p><p><b>2</b>左側通行で黄色い点のお客さんを探し、枠内に停車して乗降。ブレーキは停車後に押し直すとバック。</p><p><b>3</b>赤信号は巡回車が目撃すると数秒後に追跡。接触事故は即時通報。追跡中は乗降できません。</p>':'<p><b>1</b>片側2車線の街を走ってお客さんを探そう。近くにいると地図に黄色い点が出ます。黄色の枠で停車して乗車し、目的地へ送ると入金されます。</p><p><b>2</b>左右にハンドルをドラッグ。アクセルを離すと減速し、停車後にブレーキを押し直すとバックします。</p><p><b>3</b>違反するとパトカーが追跡。距離を55mまで広げると逃走成功。追いつかれると拘束されます。追跡中は乗降できません。</p>');
  if(V===16){msg('営業設定または休憩中に「操作方法・感度」を選択。ハンドルは指を置いてからの移動量で調整できます。');if(JP&&!REAL)msg('国道の番号・方面の参考　国土交通省「一般国道路線別一覧表」。実際の道路や交通規制とは異なります。');
  if(!JP)msg('最初の交差点を直進で高架の湾岸線、左右は一般道。緑の標識が高速、青は一般道。速度標識は目安です。');msg('カメラ / C で車内・俯瞰・後方を切替。営業設定から 6MT とクラッチ操作を選べます。Q / E で変速、Shift でクラッチ、I で再始動。')}msg('運賃は送迎ごとに保存。休憩メニューの「営業を終えて精算」で成績を記録します。フリー走行は送迎なしで罰金あり。');
  msg('PC　W 加速　A・D 操舵　S 制動・後退　Space 停車　R 復帰　C 視点　P 休憩');
@@ -3927,7 +4144,7 @@ function tick13(dt){
  let x=n.x+ds*Math.sin(mid),z=n.z+ds*Math.cos(mid);
  if(V===16){let [u,v2]=local16(n.x,n.z,mid);x=n.x+ds*u;z=n.z+ds*v2}
  if(V===16&&n.lastHit&&Math.hypot(n.lastHit.x-n.x,n.lastHit.z-n.z)>6)n.lastHit=null;
- let road=REAL&&nearest18(net18,x,z,0,n.road);
+ let road=REAL&&nearest18(net18,x,z,0,n.road,false,mid);
  let pass=REAL?road&&road.d<=road.e.w-.52:V!==16||clear16(n,x,z,yaw);
  if(REAL&&pass&&net18.detail){
   let b=net18.detail;if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)pass=false
@@ -3945,7 +4162,14 @@ function tick13(dt){
    if(k!==0)return
   }
  }else if(V===14){let k=offence14(n,x,z,yaw,ds);if(k>=0){detain14(n,k);return}}
- if(V===16?pass:clear13(x,z,yaw)){if(REAL){n.road=road.e;n.deck=road.e.freeway}else if(V===16)n.deck=layer16(n,x,z);
+ if(V===16?pass:clear13(x,z,yaw)){if(REAL){
+   if(ds>0&&road.e!==n.road&&net18.detail?.rules){
+    let q=road.e.a===n.road.a||road.e.a===n.road.b?road.e.a:road.e.b;
+    if(q.rules&&(n.road.a===q||n.road.b===q)){
+     if(!turn20(q,n.road,road.e))n.turnNotice=n.clock+1.9
+    }
+   }
+   n.road=road.e;n.deck=road.e.freeway}else if(V===16)n.deck=layer16(n,x,z);
   n.x=x;n.z=z;n.yaw=yaw;n.distance+=Math.abs(ds);g.pos+=ds;
   n.trail+=Math.abs(ds);g.peak=Math.max(g.peak,Math.abs(g.v));
  }else{
@@ -4786,7 +5010,7 @@ if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWor
  ribbon.onclick=()=>mapPanel17();ribbon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPanel17()}};
  root16.setAttribute('aria-label','深夜タクシー 全国版')
 }
-const releaseName=DETAIL?'v19':REAL?'v18.2':JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
+const releaseName=CITY20?'v20':DETAIL?'v19':REAL?'v18.2':JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
 
 })();
 </script>
