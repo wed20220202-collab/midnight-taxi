@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v18.1 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="国土地理院の道路中心線を使って日本各地を走れる3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v18.2 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="国土地理院の道路中心線を使って日本各地を走れる3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#090d2e;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:800;user-select:none;-webkit-user-select:none}
 main{position:relative;--edge:clamp(14px,3vw,40px);--top:max(env(safe-area-inset-top),clamp(14px,3.5vh,35px))}
@@ -1081,6 +1081,7 @@ road(i%4?'#8790ff29':'#ffc87f33',x,x+sin(i)*.37,z,z+1.66)
 }
 
 const facades18=new Map();
+let quality18=1,slow18=0;
 // v12: rotate the street grid into the taxi's local frame before projecting.
 function district(t,g,home){
 let live=REAL&&!home;
@@ -1302,7 +1303,7 @@ function facade18(x,z,X,Z,height,img,shade){
  let dx=b[0]-a[0],lo=max(0,-a[0]/dx),hi=min(1,(w-a[0])/dx);
  if(hi<=lo||dx<.3)return;
  let slope=(b[2]-a[2])/dx;
- let N=min(128,1+Math.ceil((hi-lo)*dx*min(.25,abs(slope)*min(height,10)*.31))),dw=dx*(hi-lo)/N;
+ let N=min(quality18<1?32:72,1+Math.ceil((hi-lo)*dx*min(.16,abs(slope)*min(height,10)*.19))),dw=dx*(hi-lo)/N;
  let tex=u=>img.width*u*a[3]/(b[3]*(1-u)+a[3]*u);
  for(let i=0;i<N;i++){
   let u=lo+(hi-lo)*i/N,v=lo+(hi-lo)*(i+1)/N,k=a[2]+(b[2]-a[2])*(u+v)*.5;
@@ -1340,12 +1341,15 @@ function building18(x,z,rx,rz,id,u=0,v=1){
 }
 
 function network18(){
- let edges=nearby18(net18,n.x,n.z,n.mirror?82:155),visible=[],joints=new Set(),blocks=new Set();
+ let edges=nearby18(net18,n.x,n.z,n.mirror?82:155),visible=[],joints=new Set();
  for(let e of edges){
   const {a,b,w:r,len,u,v}=e;
   let A=(t,l,y=0)=>P(a.x+u*t+v*l,y,a.z+v*t-u*l);
   let t0=clamp13((n.x-a.x)*u+(n.z-a.z)*v,0,len);
-  if(Math.hypot(a.x+u*t0-n.x,a.z+v*t0-n.z)>151)continue;
+  if(Math.hypot(a.x+u*t0-n.x,a.z+v*t0-n.z)>(quality18<1?116:151))continue;
+  let v0=pointAt(a.x,0,a.z),v1=pointAt(b.x,0,b.z),margin=r+4;
+  if(max(v0[3],v1[3])<-margin)continue;
+  if(min(v0[3],v1[3])>margin&&[1,-1].some(side=>[v0,v1].every(p=>side*(p[0]-w*.5)>w*.5+p[2]*margin*(1+w/(2*f)))))continue;
   function strip(col,t,T,l,L){face(col,A(t,l),A(T,l),A(T,L),A(t,L))}
   visible.push({e,A,strip,t0});joints.add(a);joints.add(b);
   strip('#596372',-.45,len+.45,-r-1.24,r+1.24);
@@ -1438,7 +1442,8 @@ function network18(){
   let bx=round(n.x/13),bz=round(n.z/13);
   for(let i=bx-9;i<=bx+9;i++)for(let j=bz-9;j<=bz+9;j++){
    let x=i*13,z=j*13,depth=pointAt(x,0,z)[3];
-   if(depth<6||depth>125)continue;
+   if(depth<6||depth>(quality18<1?88:125))continue;
+   let point=pointAt(x,0,z);if(abs(point[0]-w*.5)>w*.5+point[2]*11*(1+w/(2*f)))continue;
    let p=nearest18(net18,x,z);if(!p||p.d<p.e.w+2.4)continue;
    let size=min(5.94,(p.d-p.e.w-.8)*.65),id=hash(i,j);
    if(size<3||id%11===1)queue(x,z,2,()=>tree(x,z));
@@ -2248,10 +2253,15 @@ if(JP&&home&&!drag&&elapsed>=0&&elapsed<.065&&wasHome)return;
 if(V===16&&panel.open&&elapsed<.18&&wasHome===home&&canvas.width===w&&canvas.height===h)return;
 if(t>=0&&elapsed<(JP&&!home?.021:V>=13&&!home?.014:.026)&&wasHome===home)return;
 if(elapsed>0&&elapsed<.3&&g.mode==='play')simT+=elapsed;
+if(REAL&&!home&&!panel.open&&elapsed>0){
+ slow18=clamp13(slow18+(elapsed>.068?3:elapsed<.041?-1:0),0,32);
+ if(slow18>14)quality18=.7;
+ if(slow18<2)quality18=1
+}
 if(g.mode==='ready')simT=0;
 prev=t;let wasTitle=wasHome;wasHome=home;
 if(!drag&&performance.now()>hold)rot+=((.909+.086*sin(t*.29))-rot)*.028;
-let ratio=min(V===16?1.55:1.75,window.devicePixelRatio||1,1810/max(innerWidth,innerHeight));
+let ratio=min(V===16?1.55:1.75,window.devicePixelRatio||1,1810/max(innerWidth,innerHeight))*(REAL&&!home?quality18:1);
 let width=round(innerWidth*ratio),height=round(innerHeight*ratio),portrait=width<height*.8;
 if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
 let target=home?rot:seat?0:V>=13?clamp13(-g.city.steer*g.v*.013,-.18,.18):0;
@@ -4193,7 +4203,7 @@ function frame(t){
 let dt=Math.max(0,(t-last)/1000);last=t;
 if(V===16){
  if(document.hidden){requestAnimationFrame(frame);return}
- if(dt>.65&&g.mode==='play')pause();
+ if(!REAL&&dt>.65&&g.mode==='play')pause();
  dt=Math.min(dt,.12);
 }
 if(V>=13&&g.mode==='ready'){if(V>=14)traffic14(g.city,Math.min(dt,.05));tick13(Math.min(dt,.05));dt=0}if(dt>.65&&g.mode==='play')pause();
@@ -4521,7 +4531,7 @@ if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWor
  ribbon.onclick=()=>mapPanel17();ribbon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPanel17()}};
  root16.setAttribute('aria-label','深夜タクシー 全国版')
 }
-const releaseName=REAL?'v18.1':JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
+const releaseName=REAL?'v18.2':JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
 
 })();
 </script>
