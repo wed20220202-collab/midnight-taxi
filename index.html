@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v21 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="OpenStreetMapの詳細エリアと国土地理院の広域マップで日本各地を走れる3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>深夜タクシー v22 | MIDNIGHT TAXI</title><meta name="theme-color" content="#090d2e"><meta name="description" content="OpenStreetMapの詳細エリアと国土地理院の広域マップで日本各地を走れる3Dタクシーゲーム。スマホのハンドル・矢印・ジャイロ操作に対応。"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#090d2e;color:#fff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:800;user-select:none;-webkit-user-select:none}
 main{position:relative;--edge:clamp(14px,3vw,40px);--top:max(env(safe-area-inset-top),clamp(14px,3.5vh,35px))}
@@ -505,6 +505,21 @@ html,body{padding:0!important;margin:0!important}
 #game button.trip21{display:block;width:100%;margin:7px 0;padding:14px;border-radius:12px;background:linear-gradient(115deg,#14434a,#0e203c);border:1px solid #55858e;color:#e9fff9;letter-spacing:.02em;font:700 clamp(13px,1.9vh,17px) sans-serif;text-align:left}
 #game button.trip21:hover{border-color:#fed764;color:#fed764}
 #game.detailed19 #run>.gsi18.terrain21{display:block;bottom:22px;font-size:9px}
+
+.pass22{position:relative;overflow:hidden;text-align:left;border:1px solid #367d81;border-radius:16px;padding:16px 17px;margin:10px 0;background:radial-gradient(ellipse at 95% 0%,#17857988,transparent 62%),linear-gradient(115deg,#072834,#0f2344);font:600 clamp(11px,2vw,14px)/1.65 sans-serif;color:#dcfff5}
+.pass22 small{color:#8ef9de;letter-spacing:.16em;font-weight:800}.pass22 strong{display:block;color:white;font:800 39px/1.3 system-ui;letter-spacing:-.04em}.pass22 em{font:700 16px system-ui;color:#a6ece3}
+.rail22,.legs22{display:flex;justify-content:space-between;gap:5px}.rail22{background:linear-gradient(#58cdb0,#58cdb0) center/100% 2px no-repeat;margin:12px 0 4px}.rail22 i{width:7px;height:7px;border-radius:50%;background:#dafff7;box-shadow:0 0 0 3px #206066}.rail22 i:last-child{background:#ffda63;box-shadow:0 0 0 3px #ac892d}
+.legs22{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}#game .legs22 .trip21{font-size:13px;margin:0;padding:12px 9px}
+#game.nation22 #content>.gold{width:100%;min-height:49px;height:auto;padding:12px 6px;margin:6px 0 9px;border-radius:12px;font:900 clamp(13px,3.8vw,17px)/1.4 sans-serif;letter-spacing:.01em}
+@media(max-width:365px){#game.nation22 #ribbon{font-size:12px;padding:6px 9px}#game.nation22 button#realLabel18{font-size:11px;padding:4px 12px;top:67.5%}}
+#coord22{width:100%;box-sizing:border-box;color:white;padding:12px;border-radius:10px;background:#132541;border:1px solid #6fbaac;font-size:16px}
+#error22{color:#ffb7a0;font-size:13px}.source22{font-size:11px;color:#c2d6e5;line-height:1.7}.source22 a{color:#ffe58d}
+#game.west22 #run>.osm19:after{content:' · OSRM'}
+#bar22{display:none}#game.west22 #bar22{display:block;width:100%;background:#253243;height:4px;position:absolute;top:0;left:0;z-index:5}#distance22{display:block;width:0;height:100%;background:#54ffd8;box-shadow:0 1px 6px #12eca8}
+#game.nation22 button#realLabel18{background:linear-gradient(100deg,#073e3e,#103647);color:#fff5c4;border:1px solid #e3bd5c;letter-spacing:.025em;font-size:clamp(12px,1.75vh,16px);padding:6px 18px;max-width:95%}
+@media(max-height:550px){#game.nation22 button#realLabel18{display:block;top:60%;font-size:11px;padding:4px 10px}}
+
+
 </style></head><body>
 <meta property="og:title" content="深夜タクシー | MIDNIGHT TAXI">
 <meta property="og:description" content="自分でハンドルを切って走ろう。夜の東京で時間無制限のタクシー営業！">
@@ -1459,7 +1474,7 @@ function markings19(e,A,strip,l,r){
     }
    }
   }
- }else if(e.one&&r-l>10){
+ }else if(e.one&&r-l>10&&!(net18.west&&e.freeway)){
   const col='#edf5f5cf';
   for(let t=l+5;t<r-3;t+=36){
    for(let i=0;i<e.lanes;i++){
@@ -1597,6 +1612,27 @@ function network18(){
   if(min(v0[3],v1[3])>margin&&[1,-1].some(side=>[v0,v1].every(p=>side*(p[0]-w*.5)>w*.5+p[2]*margin*(1+w/(2*f)))))continue;
   function strip(col,t,T,l,L){face(col,A(t,l),A(T,l),A(T,L),A(t,L))}
   if(relief&&e.structure)structure21(e,A,t0);
+  if(net18.west&&!n.mirror&&e.freeway&&e.structure!==-1){
+   let m=Math.ceil((a.m-78)/1000)*1000+78;
+   const next=net18.west.stops.find(s=>s.m>a.m+1);
+   if(next&&next.m-650>=a.m&&next.m-650<b.m)m=next.m-650;
+   if(m>=a.m&&m<b.m&&next){
+    let t=len*(m-a.m)/(b.m-a.m),X=a.x+t*u,Z=a.z+t*v;
+    queue(X,Z,10,()=>{
+     let p=pt(...A(t,0,6.5));if(p[3]<3||u*S+v*C<.52)return;
+     for(let k of [-1,1])line3('#939ea6',.22,A(t,k*(r+.62),0),A(t,k*(r+.62),7.95));
+     for(let h of [5.28,7.78])line3('#7f8d97',.2,A(t,-r-.64,h),A(t,r+.64,h));
+     let [x,y,s]=p,B=min(4.5,r+.2),D=next.m-m;
+     pen.save();pen.translate(x,y);pen.scale(s,s);
+     pen.fillStyle='#085b44';pen.fillRect(-B,-1.22,B*2,2.44);
+     pen.lineWidth=.055;pen.strokeStyle='#e1f5e7';pen.strokeRect(-B+.09,-1.13,B*2-.18,2.26);
+     pen.fillStyle='#fffef3';pen.textAlign='center';pen.textBaseline='middle';
+     let code=e.step>=19&&e.step<=22?'E1A':'E1';
+     pen.font='bold .79px sans-serif';pen.fillText('↑  '+next.name+'   '+(D<1000?Math.round(D)+' m':(D/1000).toFixed(1)+' km'),0,-.41,B*1.84);
+     pen.font='bold .52px sans-serif';pen.fillText(code+'    大阪方面   Osaka',0,.54,B*1.7);pen.restore()
+    })
+   }
+  }
   if(relief&&e.structure===1&&e.freeway){
    for(let t=14;t<len&&t<t0+125;t+=34){
     if(t<t0-125)continue;
@@ -1730,7 +1766,7 @@ function network18(){
   }
  }
  if(!n.mirror){
-  if(net18.detail){if(!underground)roofs19(net18.detail)}else{
+  if(net18.detail&&!net18.west){if(!underground)roofs19(net18.detail)}else if(!underground){
   let bx=round(n.x/13),bz=round(n.z/13);
   for(let i=bx-9;i<=bx+9;i++)for(let j=bz-9;j<=bz+9;j++){
    let x=i*13,z=j*13,depth=pointAt(x,0,z)[3];
@@ -1738,7 +1774,8 @@ function network18(){
    let point=pointAt(x,0,z);if(abs(point[0]-w*.5)>w*.5+point[2]*11*(1+w/(2*f)))continue;
    let p=nearest18(net18,x,z);if(!p||p.d<p.e.w+2.4)continue;
    let size=min(5.94,(p.d-p.e.w-.8)*.65),id=hash(i,j);
-   if(size<3||id%11===1)queue(x,z,2,()=>tree(x,z));
+   if(net18.west&&n.deck&&n.road.structure===1)continue;
+   if(net18.west&&n.deck&&id%7!==0||size<3||id%11===1)queue(x,z,2,()=>tree(x,z));
    else {
     let bearing=p.e;
     queue(x,z,9,()=>building18(x,z,size,size,id,bearing.u,bearing.v))
@@ -2581,13 +2618,14 @@ world3={render,preview}
 
 'use strict';
 const query=new URLSearchParams(embedded16?'?v=16':location.search);
-const HILLS21=!embedded16&&(!query.get('v')||query.get('v')==='21');
+const JAPAN22=!embedded16&&(!query.get('v')||query.get('v')==='22');
+const HILLS21=JAPAN22||!embedded16&&query.get('v')==='21';
 const CITY20=HILLS21||!embedded16&&query.get('v')==='20';
 const DETAIL=CITY20||!embedded16&&query.get('v')==='19';
 const REAL=DETAIL||!embedded16&&query.get('v')==='18';
 const JP=REAL||!embedded16&&query.get('v')==='17';
 const V=/^([2-9]|1[0123456])$/.test(query.get('v'))?+query.get('v'):16;
-const archive=['','初代・90秒の深夜営業','停車位置の予測メーター','連続停車コンボ','雨と雪の運転','車庫と車種選択','エリア別の営業ルート','乗客AIとVIP送迎','運転実績と限定カラー','日替わりチャレンジ','対戦リンクと売上レース','3Dナイトドライブ','交差点とルート選択','フリーハンドルと自由走行','交通・取締りと車両強化','追跡と自由営業','湾岸線・6速MTとスマホ操作','日本一周・47都道府県','実地図ドライブ・日本全国','詳細地図・建物と交通規制','交差点・横断歩道と進行方向','実標高・高架とトンネル'];
+const archive=['','初代・90秒の深夜営業','停車位置の予測メーター','連続停車コンボ','雨と雪の運転','車庫と車種選択','エリア別の営業ルート','乗客AIとVIP送迎','運転実績と限定カラー','日替わりチャレンジ','対戦リンクと売上レース','3Dナイトドライブ','交差点とルート選択','フリーハンドルと自由走行','交通・取締りと車両強化','追跡と自由営業','湾岸線・6速MTとスマホ操作','日本一周・47都道府県','実地図ドライブ・日本全国','詳細地図・建物と交通規制','交差点・横断歩道と進行方向','実標高・高架とトンネル','全国走行・東京駅から大阪駅へ'];
 const cars=[
  ['シティセダン','バランス型',6,9,21],
  ['スプリンター','加速重視',7.7,8.4,23],
@@ -2776,7 +2814,12 @@ function pinPanel18(pin=chosen18,viewOnly=false){
    render()
   };
   city.onchange=()=>{chosen=preset18(+city.value);zoom=14;render()};
-  msg(DETAIL?'緑枠内は建物と交通情報を収録した詳細エリアです。枠外では広域マップで出発します。':'地図をドラッグ、またはタップで移動。中央の印に近い車道を探します。');
+  if(JAPAN22){
+   button('ここから全国フリー走行　›',()=>nationwide22(chosen),'gold',body);
+   button('緯度・経度を入力',()=>coordinates22(chosen),'tune14',body);
+   button('東京駅 → 大阪駅　501.8 km',journey22,'tune14',body);
+   msg('地図をタップ、またはドラッグで移動。全国走行は国土地理院の道路を順次読み込みます。緑枠内の詳細地図で営業する場合は出発地に設定してください。')
+  }else msg(DETAIL?'緑枠内は建物と交通情報を収録した詳細エリアです。枠外では広域マップで出発します。':'地図をドラッグ、またはタップで移動。中央の印に近い車道を探します。');
   if(HILLS21)button('高架・トンネル・坂道を試す',trips21,'tune14',$('content'));
   action=button('出発地に設定',()=>select18(chosen),'gold');
   button('戻る',closePanel,'plain')
@@ -2903,10 +2946,12 @@ function corridor21(n){
  return open
 }
 function land21(d,x,z){
+ if(d.west){let p=nearest18(net18,x,z,0);return p?height21(p.e,x,z):height21(g.city.road,x,z)}
+
  let u=clamp13(44+(x-d.cx)/(25*d.scale),0,87.99999),v=clamp13(44+(z-d.cz)/25,0,87.99999);
- let i=Math.floor(u),j=Math.floor(v),k=i+89*j,g=d.grid;
+ let i=Math.floor(u),j=Math.floor(v),k=i+89*j,grid=d.grid;
  u-=i;v-=j;
- return .1*((g[k]*(1-u)+g[k+1]*u)*(1-v)+(g[k+89]*(1-u)+g[k+90]*u)*v)
+ return .1*((grid[k]*(1-u)+grid[k+1]*u)*(1-v)+(grid[k+89]*(1-u)+grid[k+90]*u)*v)
 }
 function height21(e,x,z){
  if(!e)return 0;
@@ -3030,7 +3075,7 @@ function addTile18(net,data){
  for(let f of data.features||[]){
   let p=f.properties||{},type=f.geometry?.type,c=f.geometry?.coordinates;
   let txt=[p.rdCtg,p.type,p.roadType,p.rdClass,p.rnkWidth,p.name].join(' ');
-  if(!c||/徒歩|自転車|歩道|階段|庭園|索道|1[.．]5m未満|幅員未満/.test(txt))continue;
+  if(!c||JAPAN22&&/石段|登山道/.test(txt)||/徒歩|自転車|歩道|階段|庭園|索道|1[.．]5m未満|幅員未満/.test(txt))continue;
   let freeway=/高速|自動車専用/.test(txt);
   let width=String(p.rnkWidth||'').normalize('NFKC');
   let major=freeway||/国道|都道府県道|主要地方道/.test(txt);
@@ -3082,7 +3127,7 @@ function connected19(e){
 }
 function nearest18(net,x,z,r=0,prev=null,spawn=false,yaw=null){
  // Preserve the occupied lane, including the outer lanes of wide roads next to slip roads.
- if(net.detail?.update&&prev&&!spawn&&!r){
+ if((net.detail?.update||JAPAN22)&&prev&&!spawn&&!r){
   let t=(x-prev.a.x)*prev.u+(z-prev.a.z)*prev.v;
   if(t>=0&&t<=prev.len){
    let X=prev.a.x+prev.u*t,Z=prev.a.z+prev.v*t,d=Math.hypot(x-X,z-Z);
@@ -3094,14 +3139,15 @@ function nearest18(net,x,z,r=0,prev=null,spawn=false,yaw=null){
  let list=r?nearby18(net,x,z,r):net.cells.get(Math.floor(x/40)+','+Math.floor(z/40));
  if(!list)return null;
  for(let e of list){
+  if(net.west&&prev&&Math.abs(e.idx-prev.idx)>2)continue;
   if(net.detail?.terrain&&prev&&e!==prev&&prev.a!==e.a&&prev.b!==e.b&&prev.a!==e.b&&prev.b!==e.a){
    if((e.structure===-1)!==(prev.structure===-1)||Math.abs(height21(prev,x,z)-height21(e,x,z))>2.5)continue
   }
-  if(prev&&(prev.freeway!==e.freeway||(prev.layer||0)!==(e.layer||0))&&(!net.detail||!(prev.a===e.b||prev.a===e.a||prev.b===e.b||prev.b===e.a)))continue;
+  if(prev&&(prev.freeway!==e.freeway||(prev.layer||0)!==(e.layer||0))&&(!net.detail&&!JAPAN22||!(prev.a===e.b||prev.a===e.a||prev.b===e.b||prev.b===e.a)))continue;
   let t=clamp13((x-e.a.x)*e.u+(z-e.a.z)*e.v,0,e.len);
   let X=e.a.x+e.u*t,Z=e.a.z+e.v*t,d=Math.hypot(x-X,z-Z);
   let score=net.detail?d-(spawn?0:Math.min(3,e.w*.65))+(spawn?((e.major?0:9)+(e.freeway?320:0)+Math.max(0,13-e.len)*1.5+(!e.b.links.some(b=>b!==e&&legal19(b,e.b))?40:0)):0):d-(spawn?0:e.w*.9)+(spawn?((e.major?0:25)+(e.freeway?100:0)+Math.max(0,16-e.len)*2):0);
-  if(net.detail?.update&&prev&&!spawn){
+  if((net.detail?.update||JAPAN22)&&prev&&!spawn){
    if(d>e.w-.52)score+=15;
    else{
     score=d/e.w;
@@ -3112,7 +3158,8 @@ function nearest18(net,x,z,r=0,prev=null,spawn=false,yaw=null){
    }
   }
   if(net.detail?.terrain&&spawn&&e.structure===-1)score+=400;
-  if(net.detail&&spawn&&score<cost){if(X<net.detail.x0+5||X>net.detail.x1-5||Z<net.detail.z0+5||Z>net.detail.z1-5)continue;if(!connected19(e))score+=500}
+  if(JAPAN22&&!net.detail&&spawn&&net.pin.express22&&e.freeway)score-=178;
+  if(net.detail&&!net.west&&spawn&&score<cost){if(X<net.detail.x0+5||X>net.detail.x1-5||Z<net.detail.z0+5||Z>net.detail.z1-5)continue;if(!connected19(e))score+=500}
   if(score<cost){best={e,x:X,z:Z,t,d};cost=score}
  }
  return best
@@ -3124,12 +3171,13 @@ function snap18(n,p,spawn=false){
  let e=p.e,sign=spawn?(p.sign||1):Math.sin(n.yaw)*e.u+Math.cos(n.yaw)*e.v>=0?1:-1;
  if(e.one)sign=1;
  let gap=Math.min(12,e.len*.43);
- let pos=position18(e,clamp13(p.t,gap,e.len-gap),sign);
+ let pos=REAL&&net18.west?pose22(p):position18(e,clamp13(p.t,gap,e.len-gap),sign);
  Object.assign(n,pos,{road:e,deck:e.freeway,warning:0,steer:0,gear:1,clutch:false,stall:false,autoHold:true,launch:.8,trace:[],trail:0,lastHit:null});
  n.pitch21=slope16(n);n.light=next18(n);n.traffic=n.traffic.filter(a=>Math.hypot(a.x-n.x,a.z-n.z)>7);
  g.v=0;resetInputs();trace15(n);scan18(n)
 }
 async function stream18(net,x,z,initial=false){
+ if(JAPAN22)return stream22(net,x,z,initial);
  let [u,v]=tileXY18(...net.ll(x,z)),i=Math.floor(u),j=Math.floor(v),key=i+','+j;
  if(!initial&&net.center===key&&Date.now()<net.retry)return;
  net.center=key;net.retry=Date.now()+22000;
@@ -3168,6 +3216,293 @@ async function stream18(net,x,z,initial=false){
   for(let [k,s] of net.cells){for(let e of s)if(!net.edges.has(e.key))s.delete(e);if(!s.size)net.cells.delete(k)}
  }
 }
+
+// v22: continuous regional road streaming and a bundled station-to-station drive.
+const legs22=[[0,'東京駅'],[14,'東京IC'],[19,'御殿場JCT'],[21,'豊田東JCT'],[22,'四日市JCT'],[23,'草津JCT'],[30,'豊中IC'],[37,'大阪駅']];
+const credit22='<div class="source22">© <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> ・ 経路 <a target="_blank" rel="noopener" href="https://project-osrm.org/">OSRM</a> ・ 国土地理院 標高タイルを加工　<a download href="drive22.json">経路データ（ODbL）</a></div>';
+function journey22(){
+ dialog('東京駅 → 大阪駅','<div class="pass22"><small>WESTBOUND　 /　 01</small><strong>501.8 <em>km</em></strong><div>東名 › 新東名 › 伊勢湾岸道 › 新名神 › 名神</div><div class="rail22"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>');
+ const body=$('content'),resume=read('west22',null),part=read('part22',null);
+ const launch=(label,step,offset=null,cls='trip21')=>button(label,()=>west22(step,offset),cls,body);
+ if(resume&&resume.start===0&&Number.isFinite(resume.m)&&resume.m>10&&resume.m<501814)launch('続きから　／　大阪まで '+((501815-resume.m)/1000).toFixed(1)+' km',resume.start,resume.m,'gold');
+ if(part&&Number.isFinite(part.m)&&part.m>10&&part.m<501814)launch('区間を再開　／　大阪まで '+((501815-part.m)/1000).toFixed(1)+' km',part.start,part.m);
+ launch('東京駅から全線を走る　›',0,null,resume?'trip21':'gold');
+ msg('時間無制限・自動保存。アクセルで出発し、カーブは操舵を補助します。ブレーキと信号は自分で操作。手動操舵への切替は一時停止から。');
+ let opts=document.createElement('div');opts.className='legs22';body.append(opts);
+ for(let [i,label] of legs22.slice(1,-1))button(label+' から',()=>west22(i),'trip21',opts);
+ msg('大阪方面の一本道コースです。自由に曲がる場合は全国走行へ。途中出発は区間走行として記録します。');
+ button('全国走行　／　地図から自由に走る',()=>pinPanel18({...chosen18,wide:true}),'trip21',body);
+ button('高架・トンネル・坂道を試す',trips21,'trip21',body);
+ body.insertAdjacentHTML('beforeend',credit22);
+ button('閉じる',closePanel,'plain')
+}
+function westNet22(net,data){
+ const points=data.points,edges=[],stops=[],blocks=new Map();
+ if(!points?.length||points[0][2]!==0||points.at(-1)[2]<5000000)throw Error('route data');
+ let prev,leg=0;
+ const info=net.detail={terrain:{west:true},blocks,update:true,x0:-1e6,x1:1e6,z0:-1e6,z1:1e6};
+ for(let i=0;i<points.length;i++){
+  const [lon,lat,m,k,struct,lane,speed,signal,alt]=points[i],key='w'+i;
+  const [x,z]=net.xy([lon/1e6,lat/1e6]);
+  const b={x,z,y:alt*.1,key,links:[],osm:true,signal,m:m/10};
+  if(!Number.isFinite(x+z+b.y+b.m))throw Error('route point');
+  net.nodes.set(key,b);
+  if(prev){
+   let a=prev,len=Math.hypot(x-a.x,z-a.z);
+   if(len<.1||len>75||a.m>=b.m)throw Error('route gap');
+   const [, , ,step,structure,count,max]=points[i-1];
+   const freeway=step>=14&&step<33;
+   const lanes=count||((step>=15&&step<30)||step>=4&&step<=10||step>=35?2:1);
+   const e={...lanes19(1,lanes,0,0,freeway?3:2,0),laneKnown:!!count,key,a,b,u:(x-a.x)/len,v:(z-a.z)/len,len,kind:data.names[step]||'連絡路',rank:freeway?3:2,major:true,freeway,structure,layer:structure,grade:clamp13((b.y-a.y)/len,-.065,.065),speed:max,step,idx:edges.length,way:step};
+   e.w=Math.max(e.w,2.65);
+   a.links.push(e);b.links.push(e);edges.push(e);net.edges.set(key,e);
+   let r=e.w+3;
+   index19(net.cells,e,Math.min(a.x,x)-r,Math.min(a.z,z)-r,Math.max(a.x,x)+r,Math.max(a.z,z)+r);
+   if(step===legs22[leg][0])stops.push({step,name:legs22[leg++][1],m:a.m,e})
+  }
+  prev=b
+ }
+ stops.push({step:37,name:'大阪駅',m:prev.m,e:edges.at(-1)});
+ if(stops.length!==legs22.length)throw Error('missing junction');
+ for(let e of edges)if(e.structure===-1){
+  e.portalA=edges[e.idx-1]?.structure!==-1;e.portalB=edges[e.idx+1]?.structure!==-1
+ }
+ return net.west={edges,stops,end:prev.m,assist:read('assist22',true),start:0}
+}
+function lane22(e){return e.lanes%2?0:e.w/e.lanes}
+function pose22(p){return position18(p.e,p.t,1,lane22(p.e))}
+function at22(w,m){
+ m=clamp13(m,0,w.end);
+ let lo=0,hi=w.edges.length-1;
+ while(lo<hi){let i=(lo+hi)>>1;if(w.edges[i].b.m<=m)lo=i+1;else hi=i}
+ let e=w.edges[lo],t=e.len*(m-e.a.m)/(e.b.m-e.a.m);
+ return {e,t,...position18(e,t,1,0),d:0}
+}
+function metres22(n){
+ let e=n.road;
+ return e.a.m+(e.b.m-e.a.m)*clamp13(((n.x-e.a.x)*e.u+(n.z-e.a.z)*e.v)/e.len,0,1)
+}
+function save22(n,force=false){
+ let w=net18?.west;if(!w||!n.road||w.arrived)return;
+ let m=metres22(n);
+ if(m>10&&n.distance>.5&&(force||Math.abs(m-(w.saved||0))>100)){
+  w.saved=m;save(w.start?'part22':'west22',{m,start:w.start})
+ }
+}
+async function west22(step=0,offset=null){
+ if(loading18)return;
+ let token=++session18;loading18=true;mode='normal';g=fresh();configure();
+ let net=net18=newNet18({...preset18(12),lat:35.2});
+ dialog('東京駅 → 大阪駅','<div id="progress18">全線の道路と標高を読み込み中…</div>'+credit22);
+ button('キャンセル',home,'plain');
+ try{
+  let r=await fetch('drive22.json',{credentials:'omit',signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw Error('offline');
+  let data=await r.json();
+  if(token!==session18||!panel.open)return;
+  let w=westNet22(net,data),stop=w.stops.find(s=>s.step===step)||w.stops[0];
+  w.start=stop.step;w.saved=offset??stop.m;
+  let p=at22(w,w.saved);
+  $('game').classList.add('detailed19','west22');
+  init13(true);let n=g.city;
+  snap18(n,p,true);Object.assign(n,pose22(p));spawnCars18(n);
+  go('ready');hud();map13()
+ }catch(err){
+  if(token!==session18)return;
+  console.error(err);dialog('経路を読み込めませんでした',credit22);
+  button('再試行',()=>west22(step,offset),'gold');button('タイトルへ',home,'plain')
+ }finally{if(token===session18)loading18=false}
+}
+function follow22(w,n,ds){
+ const m=metres22(n),p=at22(w,m+ds),e=p.e;
+ const off=(n.x-n.road.a.x)*n.road.v-(n.z-n.road.a.z)*n.road.u;
+ let shift=clamp13((off+lane22(e))*Math.exp(-ds*.16)-lane22(e),-e.w+.8,e.w-.8);
+ let x=p.x+e.v*shift,z=p.z-e.u*shift;
+ let ahead=at22(w,Math.min(w.end,m+ds+clamp13(g.v*.3,1.7,7)));
+ let yaw=ahead.e===e?p.yaw:Math.atan2(ahead.x-p.x,ahead.z-p.z);
+ return {x,z,yaw,road:p}
+}
+function arrive22(w,n){
+ w.arrived=true;g.v=0;g.resume='play';go('pause');
+ let all=w.start===0;
+ if(all)save('westCount22',read('westCount22',0)+1);
+ save(w.start?'part22':'west22',null);
+ dialog('大阪駅に到着！','<div class="pass22"><small>'+(all?'東京駅から全線走破':'区間走行を完了')+'</small><strong>'+((w.end-w.stops.find(s=>s.step===w.start).m)/1000).toFixed(1)+' <em>km</em></strong>東京駅からの完走　'+read('westCount22',0)+' 回</div>');
+ button('大阪駅周辺を自由に走る',()=>{chosen18={...preset18(28),lon:135.498066,lat:34.702433,custom:true,wide:true};start18(true)},'gold');
+ button('タイトルへ',home,'plain')
+}
+function hud22(n,w){
+ let m=metres22(n),next=w.stops.find(s=>s.m>m+1)||w.stops.at(-1),left=Math.max(0,next.m-m);
+ const e=n.road;
+ put('dest',e.kind+'　›　'+next.name);
+ put('meters','大阪まで '+((w.end-m)/1000).toFixed(1)+' km');
+ put('lineInfo',(w.assist?'操舵補助':'手動')+'　'+next.name+' '+(left>1000?(left/1000).toFixed(1)+' km':Math.ceil(left)+' m'));
+ if(n.warning&&!n.chase)put('notice','「復帰」でルートに戻る');
+ $('distance22').style.width=100*m/w.end+'%'
+}
+function pause22(n,w){
+ save22(n,true);
+ let m=metres22(n);
+ $('content').insertAdjacentHTML('beforeend','<div class="pass22"><small>東京駅 → 大阪駅</small><strong>'+((w.end-m)/1000).toFixed(1)+' <em>km 残り</em></strong>'+n.road.kind+'　／　'+Math.floor(m/w.end*100)+'%　・　自動保存</div>');
+ button('操舵補助　／　'+(w.assist?'ON':'OFF'),function(){w.assist=!w.assist;save('assist22',w.assist);this.textContent='操舵補助　／　'+(w.assist?'ON':'OFF')},'trip21',$('content'));
+ msg('補助ONでアクセルを踏むとコースに沿って走行。手でハンドルを切る間は自分の操作が優先されます。交通や信号に合わせて減速してください。');
+ if(!n.chase&&!n.ticket)button('この地点付近で全国フリー走行へ',()=>{
+  let [lon,lat]=net18.ll(n.x,n.z);
+  let id=places17.reduce((a,p)=>Math.hypot(lat-p.lat,.8*(lon-p.lon))<Math.hypot(lat-a.lat,.8*(lon-a.lon))?p:a).id;
+  nationwide22({lon,lat,id,custom:true,express22:n.deck})
+ },'trip21',$('content'));
+ msg('実経路に基づく大阪方面の専用コースです。道路幅・標高・景観・信号周期には推定と演出を含みます。');
+ $('content').insertAdjacentHTML('beforeend',credit22)
+}
+
+function coordinates22(pin){
+ dialog('全国走行　／　緯度・経度','<p class="muted">地図からコピーした緯度・経度を入力してください。日本国内の公道に近い地点を指定します。</p><input id="coord22" aria-label="緯度・経度" autocomplete="off" placeholder="35.6812, 139.7671"><div id="error22" role="status"></div>');
+ $('coord22').value=pin.lat.toFixed(6)+', '+pin.lon.toFixed(6);
+ button('周辺の道路を探す',()=>{
+  let vals=$('coord22').value.normalize('NFKC').trim().split(/[、,\s]+/).map(Number);
+  let [lat,lon]=vals;
+  if(vals.length!==2||!(lat>=20&&lat<=46&&lon>=122&&lon<=154))return put('error22','緯度、経度の順に日本周辺の数値を入力してください。');
+  let id=places17.reduce((a,p)=>Math.hypot(lat-p.lat,.8*(lon-p.lon))<Math.hypot(lat-a.lat,.8*(lon-a.lon))?p:a).id;
+  pinPanel18({lat,lon,id,custom:true,wide:true})
+ },'gold');
+ button('戻る',()=>pinPanel18(pin),'plain')
+}
+function nationwide22(pin){
+ mode='normal';chosen18={...pin,wide:true};origin17=pin.id;save('pin18',chosen18);start18(true)
+}
+function alternatives22(n,net){
+ let next=net.next;if(!next)return [];
+ let out=[];
+ for(let e of nearby18(next,n.x,n.z,490)){
+  if(e.len<8||e.freeway&&!n.deck)continue;
+  let t=clamp13((n.x-e.a.x)*e.u+(n.z-e.a.z)*e.v,4,e.len-4);
+  let dot=e.u*Math.sin(n.yaw)+e.v*Math.cos(n.yaw),p=position18(e,t,Math.sign(dot)||1);
+  let d=Math.hypot(n.x-p.x,n.z-p.z);
+  if(d>490)continue;
+  out.push({e,t,d,dot,...p,cost:d+(1-Math.abs(dot))*15+(e.freeway!==n.deck?18:0)})
+ }
+ let selected=[];
+ for(let p of out.sort((a,b)=>a.cost-b.cost)){
+  if(selected.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>42))selected.push(p);
+  if(selected.length>=3)break
+ }
+ return selected
+}
+function options22(n,net){
+ if(g.riding||n.ticket||n.chase||edgeRoom19(n)>65)return;
+ let options=alternatives22(n,net);
+ if(!options.length)return;
+ msg('詳細地図の外へ移動　／　近くの道路を選ぶと停車状態から再開します。');
+ for(let p of options){
+  let bearing=['北','北東','東','南東','南','南西','西','北西'][mod(Math.round(p.yaw*4/Math.PI),8)];
+  button(p.e.kind+'　'+bearing+'向き　約'+Math.round(p.d)+' m先',()=>{
+   if(net!==net18||!net.next)return;
+   handoff22(n,net,p);g.v=0;n.steer=0;go('ready');hud();map13()
+  },'trip21',$('content'))
+ }
+}
+function handoff22(n,old,forced=null){
+ let next=old.next;if(!next)return false;
+ let opts=[],dx=Math.sin(n.yaw),dz=Math.cos(n.yaw);
+ for(let e of nearby18(next,n.x,n.z,36)){
+  if(e.freeway!==n.road.freeway)continue;
+  let dot=e.u*dx+e.v*dz;
+  if(Math.abs(dot)<.65)continue;
+  let t=clamp13((n.x-e.a.x)*e.u+(n.z-e.a.z)*e.v,0,e.len);
+  let x=e.a.x+t*e.u,z=e.a.z+t*e.v,d=Math.hypot(n.x-x,n.z-z);
+  if(d>Math.max(16,e.w*2))continue;
+  let end=dot>0?e.b:e.a;
+  if(end.links.length===1&&Math.hypot(n.x-end.x,n.z-end.z)<5)continue;
+  opts.push({e,t,x,z,d,dot,cost:d+(1-Math.abs(dot))*14})
+ }
+ let pick=forced||opts.sort((a,b)=>a.cost-b.cost)[0];if(!pick)return false;
+ let {e,t,d,dot}=pick;
+ net18=next;next.parent=null;
+ if(forced||d>e.w-.75)Object.assign(n,position18(e,t,Math.sign(dot)));
+ n.road=e;n.deck=e.freeway;n.pitch21=0;n.traffic=[];n.light=null;n.trace=[];n.trail=0;n.warning=0;n.mapTimer=null;n.poll=-1;
+ n.target=null;n.spots=[];n.scanned=null;n.guide=[];n.lastStop=null;
+ n.alert='全国走行に切り替えました';n.alertEnd=n.clock+3;
+ $('game').classList.remove('detailed19');
+ scan18(n);spawnCars18(n);return true
+}
+function border22(n,net){
+ if(!net.detail||net.west||!n.road||g.riding||n.chase||n.ticket||edgeRoom19(n)>190)return;
+ if(!net.next){
+  net.next=newNet18({...net.pin,wide:true,custom:true});
+  net.next.parent=net
+ }
+ stream18(net.next,n.x,n.z);
+ if(edgeRoom19(n)<=30&&g.v>0&&edgeRoom19({x:n.x+Math.sin(n.yaw)*8,z:n.z+Math.cos(n.yaw)*8})<edgeRoom19(n))handoff22(n,net)
+}
+function car22(e,t,sign){return position18(e,t,sign,net18.west?-(e.w-e.w/e.lanes):undefined)}
+function pending22(net){return net===net18||net.parent===net18&&net18?.next===net}
+function clean22(net,i,j){
+ if(net.tiles.size<22)return;
+ for(let [k,list] of net.tiles){
+  let [a,b]=k.split(',').map(Number);
+  if(!list||Math.max(Math.abs(a-i),Math.abs(b-j))<=2)continue;
+  if(list.includes(g.city?.road)||g.riding&&list.includes(g.city?.target?.edge))continue;
+  net.tiles.delete(k);
+  for(let e of list){
+   if(net.edges.get(e.key)!==e)continue;
+   net.edges.delete(e.key);
+   for(let q of [e.a,e.b]){
+    q.links=q.links.filter(t=>t!==e);q.planCount=-1;
+    if(!q.links.length)net.nodes.delete(q.key)
+   }
+   for(let x=Math.floor((Math.min(e.a.x,e.b.x)-10)/40);x<=Math.floor((Math.max(e.a.x,e.b.x)+10)/40);x++)
+    for(let z=Math.floor((Math.min(e.a.z,e.b.z)-10)/40);z<=Math.floor((Math.max(e.a.z,e.b.z)+10)/40);z++){
+     let key=x+','+z,set=net.cells.get(key);if(set){set.delete(e);if(!set.size)net.cells.delete(key)}
+    }
+  }
+ }
+}
+async function stream22(net,x,z,initial){
+ let [u,v]=tileXY18(...net.ll(x,z)),i=Math.floor(u),j=Math.floor(v),key=i+','+j;
+ if(!initial&&net.center===key&&Date.now()<net.retry)return;
+ net.center=key;net.retry=Date.now()+30000;
+ net.jobs??=[];net.busy??=0;
+ clean22(net,i,j);
+ let add=(a,b)=>{
+  let id=a+','+b;
+  if(!net.tiles.has(id)&&!net.jobs.some(p=>p.id===id))net.jobs.push({a,b,id})
+ };
+ net.jobs=net.jobs.filter(p=>Math.max(Math.abs(p.a-i),Math.abs(p.b-j))<=2);
+ for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)add(a,b);
+ async function worker(){
+  net.busy++;
+  try{
+   while(net.jobs.length&&pending22(net)){
+    let {a,b,id}=net.jobs.shift();if(net.tiles.has(id))continue;
+    net.tiles.set(id,null);
+    let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    try{
+     let r=await fetch(tile18+'experimental_rdcl/16/'+a+'/'+b+'.geojson',{signal:controller.signal,credentials:'omit'});
+     if(!pending22(net))return;
+     if(r.status===404){net.tiles.set(id,[]);continue}
+     if(!r.ok)throw Error('map '+r.status);
+     let data=await r.json();
+     if(!pending22(net))return;
+     if(!Array.isArray(data.features))throw Error('format');
+     net.tiles.set(id,addTile18(net,data));net.failed=false;
+     if(initial&&loading18)put('progress18','全国走行　／　道路 '+net.edges.size.toLocaleString('ja-JP')+' 区間')
+    }catch{net.tiles.delete(id);net.failed=true;net.retry=Math.min(net.retry,Date.now()+6500)}
+    finally{clearTimeout(timer)}
+   }
+  }finally{net.busy--}
+ }
+ function drain(){
+  net.jobs.sort((a,b)=>Math.hypot(a.a+.5-u,a.b+.5-v)-Math.hypot(b.a+.5-u,b.b+.5-v));
+  return Promise.all(Array.from({length:Math.max(0,3-net.busy)},worker))
+ }
+ await drain();
+ if(initial&&pending22(net)&&!nearest18(net,x,z,590,null,true)&&!net.failed){
+  for(let a=i-2;a<=i+2;a++)for(let b=j-2;b<=j+2;b++)add(a,b);
+  await drain()
+ }
+}
+
+
 const scenic21=[
  [12,'o745>o746',1,'高架','東京','首都高速都心環状線'],
  [12,'o2>o5237',1,'地下道入口','東京','昭和通り'],
@@ -3191,6 +3526,7 @@ function scenicStart21(net,item){
  return {e,t:sign>0?(item[3]==='地下道入口'?e.len-47:12):e.len-12,sign,d:0}
 }
 async function start18(free,scenic=null){
+ if(JAPAN22)$('game').classList.remove('west22');
  if(loading18)return;
  let token=++session18;loading18=true;g=fresh();configure();
  let pin=scenic?preset18(scenic[0]):mode==='daily'?preset18(base17):chosen18;
@@ -3208,8 +3544,8 @@ async function start18(free,scenic=null){
  }else await stream18(net,0,0,true);
  if(token!==session18||!panel.open){if(token===session18)loading18=false;return}
  loading18=false;
- let p=scenic?scenicStart21(net,scenic):nearest18(net,0,0,590,null,true);
- if(!p||p.d>530){
+ let p=scenic?scenicStart21(net,scenic):nearest18(net,0,0,JAPAN22&&!detail?1100:590,null,true);
+ if(!p||p.d>(JAPAN22&&!detail?1080:530)){
   dialog('道路を取得できませんでした',detail?osmCredit19:credit18);
   msg(net.detail||net.tiles.size?'中央付近に走行できる道がありません。道路の近くを選び直してください。':'通信状況または地図配信元を確認してください。実道路の読み込みにはネット接続が必要です。');
   button('再試行',()=>start18(free),'gold');button('地図で選び直す',()=>pinPanel18(),'sub');
@@ -3369,12 +3705,13 @@ function spawnCars18(n){
  for(let i=0;i<60&&n.traffic.length<14&&list.length;i++){
   let e=list[Math.floor(random()*list.length)],sign=random()<.5?1:-1,t=e.len*.5;
   if(e.one)sign=1;
-  let p=position18(e,t,sign),dist=Math.hypot(n.x-p.x,n.z-p.z);
+  if(net18.west&&(e.lanes<2||e.idx>=net18.west.edges.length-4))continue;
+  let p=car22(e,t,sign),dist=Math.hypot(n.x-p.x,n.z-p.z);
   if(net18.detail&&edgeRoom19(p)<0)continue;
   if(dist<(n.clock<1?29:92)||dist>170||n.traffic.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<17))continue;
   let count=n.traffic.filter(a=>a.patrol).length;
   let patrol=!n.chase&&!n.ticket&&(!count&&dist>=36||count===1&&random()<.065);
-  n.traffic.push({...p,angle:p.yaw,e,t,sign,deck:e.freeway,id:i,police:patrol,patrol,v:4,top:e.w>4?10:7,braking:false})
+  n.traffic.push({...p,angle:p.yaw,e,t,sign,deck:e.freeway,id:i,police:patrol,patrol,v:net18.west&&e.freeway?21:4,top:net18.west&&e.freeway?22+random()*6:e.w>4?10:7,braking:false})
  }
 }
 function traffic18(n,dt){
@@ -3409,7 +3746,7 @@ function traffic18(n,dt){
    list.sort((b,c)=>((c.a===q?1:-1)*(c.u*e.u+c.v*e.v)-(b.a===q?1:-1)*(b.u*e.u+b.v*e.v))*a.sign);
    a.e=list[0];a.sign=a.e.a===q?1:-1;a.t=a.sign>0?0:a.e.len;
   }else a.t+=ds*a.sign;
-  Object.assign(a,position18(a.e,a.t,a.sign));a.angle=a.yaw;a.deck=a.e.freeway
+  Object.assign(a,car22(a.e,a.t,a.sign));a.angle=a.yaw;a.deck=a.e.freeway
  }
 }
 function offense18(n,x,z,yaw,ds){
@@ -3473,7 +3810,7 @@ function mini18(){
  c.fillStyle='#fff';c.font='bold 19px sans-serif';c.fillText('N',120-99*S,126-96*C)
 }
 function hud18(n){
- let name=mapName18(net18.pin),label=n.road.kind.slice(0,11);
+ let name=JAPAN22&&!net18.detail?'全国走行':mapName18(net18.pin),label=n.road.kind.slice(0,11);
  let speed=limit20(n.road,n.road.one||n.road.u*Math.sin(n.yaw)+n.road.v*Math.cos(n.yaw)>=0?1:-1);
  show('limit20',!!speed);
  if(speed){put('limit20',String(speed));$('limit20').dataset.fast=g.v*3.6>speed?'1':'0'}
@@ -3500,9 +3837,11 @@ function hud18(n){
   else if(l){$('signal14').dataset.lamp=l.lamp;put('lamp14',['青','黄','赤'][l.lamp]+'　'+Math.max(0,Math.ceil(l.dist))+' m');put('secs14',Math.ceil(l.secs)+'秒')}
   if(net18.detail&&!n.chase&&n.clock<n.reverseNotice)put('notice','一方通行　後退または復帰');
   else if(!n.chase&&n.clock<n.turnNotice)put('notice','交差点の進行方向を確認');
-  else if(net18.detail&&!n.chase&&edgeRoom19(n)<45)put('notice','詳細エリアの端　引き返してください');
+  else if(JAPAN22&&!net18.detail&&!n.chase&&n.warning&&(net18.jobs?.length||net18.busy||net18.failed))put('notice',net18.failed?'通信を確認してください':'前方の道路を読込中');
+  else if(net18.detail&&!n.chase&&edgeRoom19(n)<45)put('notice',JAPAN22?(g.riding?'お客様を降ろしてから全国走行へ':edgeRoom19(n)<6?'接続先がない場合は一時停止から全国走行へ':'全国走行の接続先を確認中'):'詳細エリアの端　引き返してください');
   else if(!n.chase&&n.warning)put('notice','道路の端です　後退または復帰')
  }
+ if(net18.west)hud22(n,net18.west)
 }
 
 const book=career16();
@@ -3562,7 +3901,7 @@ model??=[[2,2],[3,2],[2,2],[3,2],[2,2],[3,2]];
 resize();put('record',money(best));
 if(REAL){
  let name=mapName18(mode==='daily'?preset18(base17):chosen18);
- put('ribbon',(DETAIL?(detailed19(mode==='daily'?preset18(base17):chosen18)?'詳細地図':'広域地図'):'実地図')+'　／　'+name+'　　出発地を選ぶ  ›');$('ribbon').setAttribute('aria-label','実地図　出発地を選ぶ');
+ put('ribbon',JAPAN22?'全国マップ　／　'+name+'　出発地を選ぶ  ›':(DETAIL?(detailed19(mode==='daily'?preset18(base17):chosen18)?'詳細地図':'広域地図'):'実地図')+'　／　'+name+'　　出発地を選ぶ  ›');$('ribbon').setAttribute('aria-label',JAPAN22?'全国マップ　出発地を選ぶ':'実地図　出発地を選ぶ');
 }else if(JP){
  put('ribbon','全国マップ　'+locality17.pref+' ・ 国道'+locality17.r+'号　›');
  $('ribbon').setAttribute('aria-label','全国マップ　'+locality17.pref);
@@ -3582,7 +3921,7 @@ show('full',document.fullscreenEnabled||!!document.webkitFullscreenEnabled);
 show('garage',V>=5);show('setup',V>=4);show('records',V>=8);show('help',V<8);
 }
 function go(state){release();if(V>=13)resetInputs();if(panel.open)panel.close();g.mode=state;visibility();last=performance.now()}
-function home(){if(REAL){session18++;net18=null;loading18=false}if(V>=14)$('game').classList.remove('caught14','pursued15');g=fresh();configure();go('home')}
+function home(){if(JAPAN22){if(net18?.west&&g.city)save22(g.city,true);$('game').classList.remove('west22')}if(REAL){session18++;net18=null;loading18=false}if(V>=14)$('game').classList.remove('caught14','pursued15');g=fresh();configure();go('home')}
 function start(free=false){if(REAL)return start18(free===true);g=fresh();configure();if(V>=13)init13(free===true);if(V===12)initCity();go('ready');hud()}
 function pause(){if(V>=15)return pause15();if(['ready','play'].includes(g.mode)){g.resume=g.mode;go('pause');dialog('休憩中','<div class="muted">'+(g.free?'フリー走行':'残り '+Math.ceil(g.time)+' 秒')+'　／　売上 '+money(g.fare)+'</div>');if(V>=14)msg('所持金 '+money(wallet14.cash)+'　／　罰金支払 '+money(g.city.fines));button('運転を再開',()=>go(g.resume),'gold');button(g.free?'走行を終える':'営業をやめる',home,'plain')}}
 function dialog(title,html=''){
@@ -3604,8 +3943,8 @@ button('営業開始',start,'gold');button('タイトルへ',closePanel,'plain')
 }
 function versions(){if(embedded16)return;
 dialog('バージョン選択');
-for(let i=21;i>=1;i--){
-let a=document.createElement('a');a.href=i===1?'v1.html':'?v='+i;a.className='edition'+(i===(HILLS21?21:CITY20?20:DETAIL?19:REAL?18:JP?17:V)?' chosen':'');
+for(let i=22;i>=1;i--){
+let a=document.createElement('a');a.href=i===1?'v1.html':'?v='+i;a.className='edition'+(i===(JAPAN22?22:HILLS21?21:CITY20?20:DETAIL?19:REAL?18:JP?17:V)?' chosen':'');
 a.innerHTML='<strong>v'+i+'</strong>'+archive[i];$('content').append(a)
 }button('閉じる',closePanel,'plain')
 }
@@ -3623,6 +3962,7 @@ mode=['normal','daily','race'][i];configure();setup()
 });
 if(mode==='normal'){
 if(HILLS21)button('高架・トンネル・坂道を試す',trips21,'tune14',$('content'));
+if(JAPAN22)button('東京駅 → 大阪駅　501.8 km',journey22,'tune14',$('content'));
 if(DETAIL)button('地図モード　／　'+(chosen18.wide?'広域のみ':'詳細エリア優先'),()=>{chosen18={...chosen18,wide:!chosen18.wide};save('pin18',chosen18);configure();setup()},'tune14',$('content'));
 if(REAL)button('実地図　／　'+mapName18(chosen18),()=>pinPanel18(),'tune14',$('content'));else if(JP)button('全国マップ　／　'+locality17.pref+'　›',()=>mapPanel17(origin17,true),'tune14',$('content'));else if(V>=6)group('営業エリア',regions,area,i=>select('region',i,setup));
 group('天候',skies,weather,i=>select('sky',i,setup));
@@ -3794,7 +4134,7 @@ function advanceAI14(n,dt){
   if(h)a.x+=sign*ds;else a.z+=sign*ds;if(V===16)a.deck=!h&&deck16(a.x,a.z)
  }
 }
-function traffic14(n,dt){if(REAL){if(!net18?.detail&&n.clock>=0&&n.road&&Math.floor(n.clock*2)!==n.poll){n.poll=Math.floor(n.clock*2);stream18(net18,n.x,n.z)}return traffic18(n,dt)}
+function traffic14(n,dt){if(REAL){if(JAPAN22&&net18?.detail&&!net18.west&&Math.floor(n.clock*4)!==n.borderPoll){n.borderPoll=Math.floor(n.clock*4);border22(n,net18)}if(!net18?.detail&&n.clock>=0&&n.road&&Math.floor(n.clock*2)!==n.poll){n.poll=Math.floor(n.clock*2);stream18(net18,n.x,n.z)}return traffic18(n,dt)}
  n.clock+=dt;n.fill-=dt;
  if(n.fill<=0){populate14(n);n.fill=.85}
  n.tickAI+=dt;
@@ -4083,7 +4423,10 @@ function pause15(){
  let [lon,lat]=net18.ll(n.x,n.z);
  button('地理院地図で現在地を見る',()=>pinPanel18({lon,lat,id:base17,custom:true},true),'tune14',$('content'));
  msg('現在地　'+lat.toFixed(5)+' N　'+lon.toFixed(5)+' E');
- if(net18.detail){
+ if(net18.west)pause22(n,net18.west);
+ else if(net18.detail){
+  if(JAPAN22)options22(n,net18);
+  if(JAPAN22&&g.free&&!n.chase&&!n.ticket)button('現在地付近で全国フリー走行を開始',()=>nationwide22({lon,lat,custom:true,id:net18.pin.id}),'trip21',$('content'));
   let info=net18.detail,card=document.createElement('div');
   card.className='info19';
   let dataURL=areaFile19(net18.pin.id);
@@ -4331,7 +4674,7 @@ function controls13(){
  steer:V===16?steerTarget16(held):steering13!==null?axis13:Number(on('right','KeyD','ArrowRight'))-Number(on('left','KeyA','ArrowLeft'))}
 }
 function recover13(){
- if(!active13()||g.wait)return;if(REAL){let n=g.city,p=nearest18(net18,n.x,n.z,32,n.road);if(p)snap18(n,p);return}if(V===16)return recover16(g.city);
+ if(!active13()||g.wait)return;if(REAL){let n=g.city,p=net18.west?at22(net18.west,metres22(n)):nearest18(net18,n.x,n.z,32,n.road);if(p)snap18(n,p);return}if(V===16)return recover16(g.city);
  let n=g.city,dx=delta13(n.x),dz=delta13(n.z);
  let vertical=Math.min(dx,dz)<5&&Math.max(dx,dz)<6?Math.abs(Math.cos(n.yaw))>.707:dx<dz;
  if(vertical){n.x=grid13(n.x);n.yaw=Math.cos(n.yaw)>=0?0:Math.PI}
@@ -4383,6 +4726,9 @@ function tick13(dt){
  if(V===16){let [u,v2]=local16(n.x,n.z,mid);x=n.x+ds*u;z=n.z+ds*v2}
  if(V===16&&n.lastHit&&Math.hypot(n.lastHit.x-n.x,n.lastHit.z-n.z)>6)n.lastHit=null;
  let road=REAL&&nearest18(net18,x,z,0,n.road,false,mid);
+ if(REAL&&net18.west&&net18.west.assist&&ds>0&&Math.abs(u.steer)<.035){
+  let f=follow22(net18.west,n,ds);x=f.x;z=f.z;yaw=f.yaw;road=f.road;mid=yaw
+ }
  let pass=REAL?road&&road.d<=road.e.w-.52:V!==16||clear16(n,x,z,yaw);
  if(REAL&&pass&&net18.detail){
   let b=net18.detail;if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)pass=false
@@ -4409,6 +4755,10 @@ function tick13(dt){
    }
    n.road=road.e;n.deck=road.e.freeway}else if(V===16)n.deck=layer16(n,x,z);
   n.x=x;n.z=z;n.yaw=yaw;n.distance+=Math.abs(ds);g.pos+=ds;
+  if(REAL&&net18.west){
+   save22(n);
+   if(metres22(n)>=net18.west.end-1.3){arrive22(net18.west,n);return}
+  }
   n.trail+=Math.abs(ds);g.peak=Math.max(g.peak,Math.abs(g.v));
  }else{
   if(!n.warning)n.bumps++;
@@ -4911,7 +5261,7 @@ window.addEventListener('blur',pause);document.addEventListener('visibilitychang
 $('pedal').oncontextmenu=e=>e.preventDefault();
 $('start').onclick=start;$('help').onclick=$('how').onclick=help;$('pause').onclick=pause;
 $('garage').onclick=garage;$('setup').onclick=setup;$('records').onclick=records;$('vers').onclick=versions;if(embedded16)$('vers').disabled=true;
-panel.oncancel=e=>{e.preventDefault();if(REAL&&loading18)return home();if(g.mode==='pause')go(g.resume);else if(g.mode==='end')home();else closePanel()};
+panel.oncancel=e=>{e.preventDefault();if(REAL&&(loading18||net18?.west?.arrived))return home();if(g.mode==='pause')go(g.resume);else if(g.mode==='end')home();else closePanel()};
 $('full').onclick=async()=>{try{
 if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
 else await (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)
@@ -5241,7 +5591,13 @@ if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWor
  root16.classList.add('japan17');
  if(REAL){
   root16.classList.add('real18');$('run').insertAdjacentHTML('beforeend',credit18+(DETAIL?osmCredit19:'')+(HILLS21?'<a class="gsi18 terrain21" target="_blank" rel="noopener" href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 標高タイルを加工</a>':''));
-  if(HILLS21){
+  if(JAPAN22){
+   root16.classList.add('nation22');
+   $('run').insertAdjacentHTML('beforeend','<div id="bar22"><i id="distance22"></i></div>');
+   $('home').insertAdjacentHTML('beforeend','<button id="realLabel18">東京駅 → 大阪駅　501.8 km　›</button>');
+   $('realLabel18').onclick=journey22;
+   window.addEventListener('pagehide',()=>{if(net18?.west&&g.city)save22(g.city,true)})
+  }else if(HILLS21){
    $('home').insertAdjacentHTML('beforeend','<button id="realLabel18">高架・トンネル・坂道を試す　›</button>');
    $('realLabel18').onclick=trips21
   }else $('home').insertAdjacentHTML('beforeend','<span id="realLabel18">'+(DETAIL?'詳細エリア 47都市　／　全国広域マップ':'国土地理院 道路データ　／　実地図モード')+'</span>');
@@ -5251,7 +5607,7 @@ if(V===16){initBox16();setupSteer16();show('readout16',true)}if(V>=11)installWor
  ribbon.onclick=()=>mapPanel17();ribbon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapPanel17()}};
  root16.setAttribute('aria-label','深夜タクシー 全国版')
 }
-const releaseName=HILLS21?'v21':CITY20?'v20':DETAIL?'v19':REAL?'v18.2':JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
+const releaseName=JAPAN22?'v22':HILLS21?'v21':CITY20?'v20':DETAIL?'v19':REAL?'v18.2':JP?'v17.1':V===16?'v16.1':'v'+V;put('vers',releaseName);document.title='深夜タクシー '+releaseName+' | MIDNIGHT TAXI';home();requestAnimationFrame(frame)
 
 })();
 </script>
